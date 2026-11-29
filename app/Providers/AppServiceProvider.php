@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\Advertisement;
+use App\Models\Category;
+use App\Models\News;
 use App\Models\SiteSetting;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
@@ -31,14 +33,50 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('layouts.app', function (ViewInstance $view): void {
             $showHomepageBikramSambatDate = SiteSetting::homepageBikramSambatDateEnabled();
+            $breakingTickerEnabled = SiteSetting::breakingTickerEnabled();
 
-            $view->with('showHomepageBikramSambatDate', $showHomepageBikramSambatDate);
-            $view->with(
-                'homepageHeaderAdvertisements',
-                $showHomepageBikramSambatDate || request()->routeIs('admin.*')
+            // Breaking news items
+            $breakingHeadlines = News::query()
+                ->where('status', 'published')
+                ->where('is_breaking', true)
+                ->latest()
+                ->take(6)
+                ->pluck('title');
+
+            if ($breakingHeadlines->isEmpty()) {
+                $breakingHeadlines = News::query()
+                    ->where('status', 'published')
+                    ->latest()
+                    ->take(5)
+                    ->pluck('title');
+            }
+
+            // Categories for global navigation
+            $navCategories = Category::query()
+                ->where('is_active', true)
+                ->orderBy('order')
+                ->orderBy('id')
+                ->take(12)
+                ->get();
+
+            $view->with([
+                'showHomepageBikramSambatDate' => $showHomepageBikramSambatDate,
+                'breakingTickerEnabled' => $breakingTickerEnabled,
+                'breakingHeadlines' => $breakingHeadlines,
+                'navCategories' => $navCategories,
+                'siteName' => SiteSetting::siteName(),
+                'siteNameEn' => SiteSetting::siteNameEn(),
+                'siteSlogan' => SiteSetting::siteSlogan(),
+                'contactEmail' => SiteSetting::contactEmail(),
+                'contactPhone' => SiteSetting::contactPhone(),
+                'contactAddress' => SiteSetting::contactAddress(),
+                'facebookUrl' => SiteSetting::facebookUrl(),
+                'twitterUrl' => SiteSetting::twitterUrl(),
+                'youtubeUrl' => SiteSetting::youtubeUrl(),
+                'homepageHeaderAdvertisements' => $showHomepageBikramSambatDate || request()->routeIs('admin.*')
                     ? new Collection
                     : Advertisement::homepageHeaderBanners(),
-            );
+            ]);
         });
     }
 }

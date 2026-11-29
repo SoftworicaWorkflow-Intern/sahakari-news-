@@ -6,6 +6,8 @@ use App\Models\Advertisement;
 use App\Models\ArticleComment;
 use App\Models\Category;
 use App\Models\News;
+use App\Models\NewsletterSubscriber;
+use App\Models\Page;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -18,16 +20,8 @@ use Illuminate\Support\Facades\Storage;
 
 class PageController extends Controller
 {
-    /**
-     * Media types the gallery can store, filter, and group by.
-     *
-     * @var list<string>
-     */
     private const MEDIA_TYPES = ['image', 'video', 'audio', 'document'];
 
-    /**
-     * @var array<string, list<string>>
-     */
     private const MEDIA_EXTENSIONS = [
         'image' => ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'avif', 'bmp', 'ico'],
         'video' => ['mp4', 'webm', 'mov', 'm4v', 'avi', 'mkv', 'ogv'],
@@ -35,15 +29,236 @@ class PageController extends Controller
         'document' => ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'zip'],
     ];
 
+    /**
+     * Authentic fallback Sahakari news items.
+     *
+     * @return array<int, array<string, mixed>>
+     */
     private function newsItems(): array
     {
         return [
             [
                 'id' => 1,
+                'slug' => 'sahakari-integrated-directives-governance',
+                'title' => 'सहकारी क्षेत्रमा स्वनियमन र सुशासन प्रवर्द्धन गर्न नयाँ एकीकृत निर्देशन जारी',
+                'excerpt' => 'सहकारी संस्थाहरूमा वित्तीय अनुशासन, पुँजी पर्याप्तता र सदस्यको बचत सुरक्षालाई प्रत्याभूत गर्न नियामक निकायले नयाँ एकीकृत निर्देशन जारी गरेको छ।',
+                'body' => 'सहकारी क्षेत्रमा सुशासन र वित्तीय अनुशासन कायम राख्न नियामक निकायले विस्तृत एकीकृत निर्देशन जारी गरेको छ। नयाँ निर्देशन अनुसार सबै बचत तथा ऋण सहकारी संस्थाहरूले सदस्यहरूको बचतको शतप्रतिशत सुरक्षा, कर्जा सूचना केन्द्रको अनिवार्य उपयोग, तथा अधिकतम १५ प्रतिशत तरलता कायम गर्नुपर्नेछ।',
+                'category' => 'सहकारी नीति तथा नियम',
+                'category_slug' => 'sahakari-niti-niyam',
+                'category_icon' => '📜',
+                'author' => 'रामशरण श्रेष्ठ',
+                'published_at' => 'आज ७:१५ बजे',
+                'date' => '२०८१ मंसिर १८',
+                'reading_time' => '५ मिनेट',
+                'views' => 4520,
+                'image' => 'https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=1200&q=80',
+                'featured' => true,
+                'badge' => 'मुख्य समाचार',
+            ],
+            [
+                'id' => 2,
+                'slug' => 'bachat-rin-sahakari-liquidity-strength',
+                'title' => 'बचत तथा ऋण सहकारीहरूमा तरलता अनुपात सुदृढ: सदस्यको बचत फिर्ता सहज बन्दै',
+                'excerpt' => 'पछिल्लो त्रैमासिक वित्तीय समीक्षाले अधिकांश बचत तथा ऋण सहकारीहरूको औसत तरलता अनुपात १८ प्रतिशतभन्दा माथि पुगेको देखाएको छ।',
+                'body' => 'बचत तथा ऋण सहकारी संस्थाहरूको वित्तीय स्वास्थ्यमा उल्लेखनीय सुधार देखिएको छ। संस्थागत सुधार, खराब कर्जा असुली अभियान र मितव्ययिताका कारण तरलता अनुपात १८.५ प्रतिशतसम्म पुगेको छ।',
+                'category' => 'बचत तथा ऋण',
+                'category_slug' => 'bachat-rin',
+                'category_icon' => '💰',
+                'author' => 'सुनिता अधिकारी',
+                'published_at' => 'आज ६:३० बजे',
+                'date' => '२०८१ मंसिर १७',
+                'reading_time' => '४ मिनेट',
+                'views' => 3890,
+                'image' => 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=1200&q=80',
+                'featured' => true,
+                'badge' => 'बचत ऋण',
+            ],
+            [
+                'id' => 3,
+                'slug' => 'collective-agriculture-cooperative-success-story',
+                'title' => 'सहकारीमार्फत सामूहिक कृषि: पाँच सय किसान परिवारको आम्दानी दोब्बर',
+                'excerpt' => 'स्थानीय कृषि सहकारीको पहलमा सुरु गरिएको सामूहिक तरकारी खेती र बीउ उत्पादनले गाउँका पाँच सयभन्दा बढी कृषक परिवारको जीवनस्तरमा आमूल परिवर्तन ल्याएको छ।',
+                'body' => 'आधुनिक प्रविधि र सहकारी भावनाको सुन्दर संयोजनले कृषकहरूको जीवनमा नयाँ आशा सञ्चार गरेको छ। स्थानीय साना किसान कृषि सहकारीले सुरु गरेको सामूहिक चिस्यान केन्द्र, आधुनिक टनेल खेती र बजार व्यवस्थापनबाट कृषकहरूले बिचौलियाको शोषणबाट मुक्ति पाएका छन्।',
+                'category' => 'सफलता कथा',
+                'category_slug' => 'safalta-katha',
+                'category_icon' => '🌟',
+                'author' => 'नवराज खड्का',
+                'published_at' => 'आज ५:५० बजे',
+                'date' => '२०८१ मंसिर १६',
+                'reading_time' => '५ मिनेट',
+                'views' => 3120,
+                'image' => 'https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=1200&q=80',
+                'featured' => false,
+                'badge' => 'सफलता कथा',
+            ],
+            [
+                'id' => 4,
+                'slug' => 'financial-literacy-cooperative-education-nationwide',
+                'title' => 'वित्तीय साक्षरता र सहकारी शिक्षा अभियान ७७ वटै जिल्लामा सञ्चालन गरिने',
+                'excerpt' => 'सहकारी सदस्यहरूको वित्तीय ज्ञान बढाउन र ऋणको सदुपयोग सुनिश्चित गर्न राष्ट्रव्यापी सचेतना तथा तालिम कार्यक्रम सुरु भएको छ।',
+                'body' => 'सहकारी क्षेत्रमा सदस्यहरूको सक्रिय सहभागिता र विवेकपूर्ण वित्तीय निर्णयलाई प्रवर्द्धन गर्ने उद्देश्यले ७७ वटै जिल्लामा सघन वित्तीय साक्षरता अभियान घोषणा गरिएको छ।',
+                'category' => 'सहकारी शिक्षा',
+                'category_slug' => 'sahakari-shiksha',
+                'category_icon' => '📚',
+                'author' => 'प्रा. डा. गोविन्द पौडेल',
+                'published_at' => 'आज ४:२० बजे',
+                'date' => '२०८१ मंसिर १५',
+                'reading_time' => '४ मिनेट',
+                'views' => 2640,
+                'image' => 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80',
+                'featured' => false,
+                'badge' => 'शिक्षा',
+            ],
+            [
+                'id' => 5,
+                'slug' => 'monetary-policy-productive-cooperative-lending',
+                'title' => 'नेपाल राष्ट्र बैंकद्वारा मौद्रिक नीतिको समीक्षा: उत्पादनशील सहकारी लगानीलाई प्राथमिकता',
+                'excerpt' => 'केन्द्रीय बैंकले उत्पादनशील क्षेत्र, साना तथा मझौला उद्यम र स्थानीय रोजगारी सिर्जना गर्ने वित्तीय संयन्त्रलाई सहुलियतपूर्ण पुनर्कर्जाको व्यवस्था गरेको छ।',
+                'body' => 'नेपाल राष्ट्र बैंकले चालु आर्थिक वर्षको मौद्रिक नीतिको त्रैमासिक समीक्षामार्फत उत्पादनशील र कृषि क्षेत्रमा प्रवाह हुने कर्जालाई सहजीकरण गर्ने नीति लिएको छ।',
+                'category' => 'आर्थिक समाचार',
+                'category_slug' => 'aarthik-samachar',
+                'category_icon' => '📈',
+                'author' => 'दिनेश खनाल',
+                'published_at' => 'आज ११:०० बजे',
+                'date' => '२०८१ मंसिर १४',
+                'reading_time' => '६ मिनेट',
+                'views' => 3450,
+                'image' => 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80',
+                'featured' => false,
+                'badge' => 'अर्थतन्त्र',
+            ],
+            [
+                'id' => 6,
+                'slug' => 'ica-global-cooperative-sustainable-development',
+                'title' => 'अन्तर्राष्ट्रिय सहकारी महासंघ (ICA): जलवायु संकट र दिगो विकासमा सहकारीको भूमिका अग्रणी',
+                'excerpt' => 'अन्तर्राष्ट्रिय सहकारी महासंघले विश्वव्यापी दिगो विकास लक्ष्य हासिल गर्न सदस्यकेन्द्रित सहकारी व्यवसाय उत्कृष्ट माध्यम भएको निष्कर्ष निकालेको छ।',
+                'body' => 'अन्तर्राष्ट्रिय सहकारी महासंघ (ICA) को विश्व सम्मेलनले गरिबी निवारण, समावेशी आर्थिक वृद्धि र जलवायु अनुकूलनमा सहकारी मोडल विश्वमै सबभन्दा भरपर्दो अभ्यास रहेको ठहर गरेको छ।',
+                'category' => 'अन्तर्राष्ट्रिय सहकारी',
+                'category_slug' => 'international-cooperative',
+                'category_icon' => '🌐',
+                'author' => 'मनिषा थापा',
+                'published_at' => 'हिजो',
+                'date' => '२०८१ मंसिर १३',
+                'reading_time' => '५ मिनेट',
+                'views' => 2180,
+                'image' => 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=1200&q=80',
+                'featured' => false,
+                'badge' => 'अन्तर्राष्ट्रिय',
+            ],
+            [
+                'id' => 7,
+                'slug' => 'cooperative-modern-technology-mobile-banking-qr',
+                'title' => 'सहकारीमा आधुनिक प्रविधि र डिजिटलाइजेसन: मोबाइल बैंकिङ र क्युआर भुक्तानी विस्तार',
+                'excerpt' => 'सहकारी संस्थाहरूले आफ्ना सम्पूर्ण वित्तीय सेवाहरूलाई डिजिटल प्रविधिमा रूपान्तरण गर्दै छिटो, सुरक्षित र पारदर्शी कारोबार सुरु गरेका छन्।',
+                'body' => 'वित्तीय सेवामा प्रविधिको प्रयोग बढेसँगै सहकारीहरूले मोबाइल बैंकिङ एप, अनलाइन खाता सञ्चालन, तथा अन्तर-सहकारी रकम स्थानान्तरण सेवा तीव्र गतिमा विस्तार गरेका छन्।',
+                'category' => 'सहकारी समाचार',
+                'category_slug' => 'sahakari-samachar',
+                'category_icon' => '🤝',
+                'author' => 'अशोक मानन्धर',
+                'published_at' => 'हिजो',
+                'date' => '२०८१ मंसिर १२',
+                'reading_time' => '४ मिनेट',
+                'views' => 2890,
+                'image' => 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80',
+                'featured' => false,
+                'badge' => 'प्रविधि',
+            ],
+            [
+                'id' => 8,
+                'slug' => 'women-led-cooperatives-economic-empowerment',
+                'title' => 'महिला नेतृत्वका सहकारीले आर्थिक आत्मनिर्भरता र नेतृत्व विकासमा फड्को मार्दै',
+                'excerpt' => 'देशभरका महिला सञ्चालित सहकारी संस्थाहरूले घरेलु तथा साना उद्यममा लगानी वृद्धि गरी हजारौँ महिलालाई सफल उद्यमी बनाएका छन्।',
+                'body' => 'महिलाहरूद्वारा पूर्ण रूपमा सञ्चालित बचत तथा ऋण सहकारीले ग्रामीण तथा अर्ध-सहरी क्षेत्रमा महिला उद्यमशीलताको नयाँ आयाम स्थापित गरेका छन्।',
+                'category' => 'सफलता कथा',
+                'category_slug' => 'safalta-katha',
+                'category_icon' => '🌟',
+                'author' => 'सरला भट्टराई',
+                'published_at' => 'पछिल्लो',
+                'date' => '२०८१ मंसिर ११',
+                'reading_time' => '४ मिनेट',
+                'views' => 3110,
+                'image' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1200&q=80',
+                'featured' => false,
+                'badge' => 'उद्यमशीलता',
+            ],
+            [
+                'id' => 9,
+                'slug' => 'interview-cooperative-act-implementation-savers-interest',
+                'title' => 'अन्तर्वार्ता: "सहकारी ऐनको प्रभावकारी कार्यान्वयन र बचतकर्ताको हित नै हाम्रो सर्वोच्च प्राथमिकता"',
+                'excerpt' => 'सहकारी क्षेत्रका अग्रज नेतृत्वसँग संस्थागत सुशासन, कानुनी सुधार र आगामी रणनीतिका विषयमा गरिएको विशेष कुराकानी।',
+                'body' => 'सहकारीको मूल आत्मा भनेको सदस्यको विश्वास र सहकार्य हो। हामीले बचत ग्यारेन्टी योजना, जोखिम व्यवस्थापन ढाँचा र अनिवार्य तरलता अनुगमन प्रणाली लागू गरिसकेका छौँ।',
+                'category' => 'अन्तर्वार्ता',
+                'category_slug' => 'antarwarta',
+                'category_icon' => '🎙️',
+                'author' => 'सन्तोष दाहाल',
+                'published_at' => 'गत साता',
+                'date' => '२०८१ मंसिर १०',
+                'reading_time' => '५ मिनेट',
+                'views' => 2410,
+                'image' => 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=80',
+                'featured' => false,
+                'badge' => 'अन्तर्वार्ता',
+            ],
+            [
+                'id' => 10,
+                'slug' => 'new-guidelines-conducting-cooperative-agm',
+                'title' => 'सहकारी संस्थाको वार्षिक साधारण सभा (AGM) सञ्चालन सम्बन्धी नयाँ निर्देशिका',
+                'excerpt' => 'सहकारी विभागले वार्षिक साधारण सभालाई मर्यादित, पारदर्शी र सदस्यमैत्री बनाउन नयाँ आचारसंहिता तथा कार्यविधि जारी गरेको छ।',
+                'body' => 'सहकारी विभागले चालू आर्थिक वर्षको साधारण सभा सम्पन्न गर्नुपर्ने समयतालिका र सञ्चालन सम्बन्धी विशेष कार्यविधि सार्वजनिक गरेको छ।',
+                'category' => 'सरकारी सूचना',
+                'category_slug' => 'sarkari-suchana',
+                'category_icon' => '📢',
+                'author' => 'सहकारी विभाग सूचना शाखा',
+                'published_at' => 'गत साता',
+                'date' => '२०८१ मंसिर ९',
+                'reading_time' => '४ मिनेट',
+                'views' => 1980,
+                'image' => 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80',
+                'featured' => false,
+                'badge' => 'सूचना',
+            ],
+            [
+                'id' => 11,
+                'slug' => 'cooperative-principles-seven-pillars-member-centric',
+                'title' => 'सहकारी सिद्धान्त र व्यवहार: सदस्यमैत्री संस्था निर्माणका सात आधारस्तम्भ',
+                'excerpt' => 'अन्तर्राष्ट्रिय सहकारी गठबन्धनद्वारा प्रतिपादित सात सिद्धान्तलाई नेपाली परिवेशमा व्यावहारिक रूपान्तरण कसरी गर्ने भन्ने गहन विश्लेषणात्मक लेख।',
+                'body' => 'सहकारी कुनै व्यापारिक कम्पनी मात्र होइन, यो सामाजिक न्याय र आर्थिक लोकतन्त्रको सुन्दर अभ्यास हो। ऐच्छिक तथा खुला सदस्यता र प्रजातान्त्रिक सदस्य नियन्त्रण यसका मुख्य मर्म हुन्।',
+                'category' => 'विचार तथा विश्लेषण',
+                'category_slug' => 'bichar-bishleshan',
+                'category_icon' => '💡',
+                'author' => 'चन्द्रमणि सापकोटा',
+                'published_at' => 'गत साता',
+                'date' => '२०८१ मंसिर ८',
+                'reading_time' => '६ मिनेट',
+                'views' => 2750,
+                'image' => 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80',
+                'featured' => false,
+                'badge' => 'विचार',
+            ],
+            [
+                'id' => 12,
+                'slug' => 'nepal-key-financial-indicators-impact-cooperatives',
+                'title' => 'नेपालका प्रमुख वित्तीय सूचकहरूको ताजा अवस्था र सहकारीमा यसको प्रभाव',
+                'excerpt' => 'शोधनान्तर बचत, विदेशी मुद्रा सञ्चिति र बैंक ब्याजदरमा आएको गिरावटले वित्तीय बजारमा लगानीमैत्री वातावरण बन्दै गएको छ।',
+                'body' => 'नेपालको वित्तीय बजारमा तरलता अधिक भएसँगै अन्तरबैंक ब्याजदर र मुद्दती निक्षेपको ब्याजदर निरन्तर घट्दो क्रममा छ। यसले सहकारीहरूलाई पनि आफ्नो कर्जा तथा निक्षेपको ब्याजदर पुनरावलोकन गर्न सहज वातावरण बनाएको छ।',
+                'category' => 'बैंकिङ समाचार',
+                'category_slug' => 'banking-samachar',
+                'category_icon' => '🏦',
+                'author' => 'समीक्षा रेग्मी',
+                'published_at' => 'गत साता',
+                'date' => '२०८१ मंसिर ७',
+                'reading_time' => '५ मिनेट',
+                'views' => 2290,
+                'image' => 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=1200&q=80',
+                'featured' => false,
+                'badge' => 'बैंकिङ',
+            ],
+            [
+                'id' => 101,
                 'slug' => 'ratuwamai-ban-ko-samrachyan',
                 'title' => 'रातुमाईमा वन संरक्षणका लागि नयाँ राष्ट्रिय अभियान सुरु',
                 'excerpt' => 'वन्यजन्तु संरक्षण र वातावरणीय लचिलोपनलाई मजबूती दिने उद्देश्यले सरकारी र स्थानीय समुदायले साझा कार्यक्रममा सहभागी भएको छ।',
-                'body' => '...',
+                'body' => 'वन संरक्षण र वातावरणीय लचिलोपनलाई मजबूती दिने उद्देश्यले...',
                 'category' => 'वन संरक्षण',
                 'category_slug' => 'forest-conservation',
                 'category_icon' => '🌲',
@@ -53,14 +268,15 @@ class PageController extends Controller
                 'reading_time' => '५ मिनेट',
                 'views' => 2450,
                 'image' => 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80',
-                'featured' => true,
-                'badge' => 'मुख्य समाचार',
+                'featured' => false,
+                'badge' => 'संरक्षण',
             ],
             [
-                'id' => 2,
+                'id' => 102,
                 'slug' => 'chitwan-royal-bengal-tiger',
                 'title' => 'चितवनमा कोसी नदा क्षेत्रमा बाघको बसाइँ बढ्यो',
                 'excerpt' => 'पर्यावरणविद्हरूका अनुसार जलवायु परिवर्तनले वन्यजन्तुको आवास क्षेत्रलाई असर गरिरहेको बताइएपछि संरक्षणमा जोड दिइरहेको छ।',
+                'body' => 'चितवनमा वन्यजन्तु संरक्षण...',
                 'category' => 'वन्यजन्तु',
                 'category_slug' => 'wildlife',
                 'category_icon' => '🦏',
@@ -74,185 +290,11 @@ class PageController extends Controller
                 'badge' => 'वन्यजन्तु',
             ],
             [
-                'id' => 3,
-                'slug' => 'himalayan-glacier-retreat',
-                'title' => 'हिमाली ग्लेशियर घट्दै जाँदा नदी प्रवाहमा परिवर्तन',
-                'excerpt' => 'पुर्वी नेपालका नदी स्रोत क्षेत्रमा ग्लेशियर घट्नाले कृषि र जलस्रोतमा पर्ने प्रभाव माथि अध्ययन जारी छ।',
-                'category' => 'जलवायु परिवर्तन',
-                'category_slug' => 'climate-change',
-                'category_icon' => '🌦️',
-                'author' => 'अमृता राणा',
-                'published_at' => 'आज ५:५० बजे',
-                'date' => '२०८१ मंसिर १६',
-                'reading_time' => '७ मिनेट',
-                'views' => 3320,
-                'image' => 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=900&q=80',
-                'featured' => false,
-                'badge' => 'जलवायु',
-            ],
-            [
-                'id' => 4,
-                'slug' => 'community-forest-initiative',
-                'title' => 'सामुदायिक वनमा महिला समूहले वृक्षरोपण र संरक्षण जोड्दै',
-                'excerpt' => 'ग्रामिण क्षेत्रमा महिला समुहका प्रयासले स्थानीय वातावरणीय स्थिरता र वनको सुरक्षा क्षेत्रमा सकारात्मक परिणाम देखाइरहेको छ।',
-                'category' => 'सामुदायिक वन',
-                'category_slug' => 'community-forest',
-                'category_icon' => '🌱',
-                'author' => 'नारायण खत्री',
-                'published_at' => 'आज ४:२० बजे',
-                'date' => '२०८१ मंसिर १५',
-                'reading_time' => '३ मिनेट',
-                'views' => 1645,
-                'image' => 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=900&q=80',
-                'featured' => false,
-                'badge' => 'सामुदायिक वन',
-            ],
-            [
-                'id' => 5,
-                'slug' => 'suklaphanta-national-park',
-                'title' => 'सुक्लाफाँटा राष्ट्रिय निकुञ्जमा शिकार प्रतिरोध अभियान',
-                'excerpt' => 'राष्ट्रिय निकुञ्जका प्रहरी र स्थानीय युवाहरूले संयुक्त रुपमा शिकार रोकथाम अभियानलाई गति दिए।',
-                'category' => 'राष्ट्रिय निकुञ्ज',
-                'category_slug' => 'national-park',
-                'category_icon' => '🏞️',
-                'author' => 'दीपक बस्नेत',
-                'published_at' => 'आज ११:०० बजे',
-                'date' => '२०८१ मंसिर १४',
-                'reading_time' => '६ मिनेट',
-                'views' => 2205,
-                'image' => 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=900&q=80',
-                'featured' => false,
-                'badge' => 'निकुञ्ज',
-            ],
-            [
-                'id' => 6,
-                'slug' => 'forest-fire-prevention',
-                'title' => 'द्वितीय श्रेणी वनोंमा आगलागी रोकथामका लागि आधुनिक उपाय',
-                'excerpt' => 'घामिलो मौसम र वायुमा चर्को熱को कारण आगलागी घटना बढ्दै गएकोले स्थानीय विकिरण निगरानीको प्रविधि अपनाइयो।',
-                'category' => 'वन संरक्षण',
-                'category_slug' => 'forest-conservation',
-                'category_icon' => '🌲',
-                'author' => 'रक्षमाया अधिकारी',
-                'published_at' => 'हिजो',
-                'date' => '२०८१ मंसिर १३',
-                'reading_time' => '४ मिनेट',
-                'views' => 2760,
-                'image' => 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=900&q=80',
-                'featured' => false,
-                'badge' => 'रोकथाम',
-            ],
-            [
-                'id' => 7,
-                'slug' => 'nepal-rivers-water-quality',
-                'title' => 'नेपालका प्रमुख नदीहरूमा पानीको गुणस्तर परीक्षण बढ्यो',
-                'excerpt' => 'मौसमीय परिवर्तन, जलवायु र मानवप्रयोगको प्रभावलाई हेर्दै नदीको पानीको विश्लेषणलाई जोड दिइएको छ।',
-                'category' => 'वातावरण',
-                'category_slug' => 'environment',
-                'category_icon' => '🌍',
-                'author' => 'मुक्ति शर्मा',
-                'published_at' => 'हिजो',
-                'date' => '२०८१ मंसिर १२',
-                'reading_time' => '५ मिनेट',
-                'views' => 2012,
-                'image' => 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=900&q=80',
-                'featured' => false,
-                'badge' => 'पानी',
-            ],
-            [
-                'id' => 8,
-                'slug' => 'forest-education-program',
-                'title' => 'विद्यालयहरूमा वन शिक्षा कार्यक्रम विस्तार',
-                'excerpt' => 'नयाँ पुस्तिकाहरू र व्यावहारिक कार्यक्रमका माध्यमले विद्यार्थीहरूमा वन संरक्षणको भावना जगाइयो।',
-                'category' => 'वन संरक्षण',
-                'category_slug' => 'forest-conservation',
-                'category_icon' => '🌲',
-                'author' => 'रीतिका झा',
-                'published_at' => 'पछिल्लो',
-                'date' => '२०८१ मंसिर ११',
-                'reading_time' => '३ मिनेट',
-                'views' => 1338,
-                'image' => 'https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?auto=format&fit=crop&w=900&q=80',
-                'featured' => false,
-                'badge' => 'शिक्षा',
-            ],
-            [
-                'id' => 9,
-                'slug' => 'climate-lakes-risk',
-                'title' => 'जलवायु परिवर्तनले हिमाली तालको जोखिम बढायो',
-                'excerpt' => 'तापक्रम वृद्धि र अनियमित हिमपातले हिमाली तालको जलस्तरमा पार्ने असरबारे स्थानीय विज्ञहरूले अध्ययन गरिरहेका छन्।',
-                'body' => 'तापक्रम वृद्धि र अनियमित हिमपातले हिमाली तालहरूको जलस्तरमा परिवर्तन ल्याइरहेको छ। जोखिम पहिचान र स्थानीय बस्तीको सुरक्षाका लागि अनुगमन तथा पूर्वसूचना प्रणालीलाई प्राथमिकता दिइएको छ।',
-                'category' => 'जलवायु परिवर्तन',
-                'category_slug' => 'climate-change',
-                'category_icon' => '🌦️',
-                'author' => 'सरिता भण्डारी',
-                'published_at' => 'गत साता',
-                'date' => '२०८१ मंसिर १०',
-                'reading_time' => '५ मिनेट',
-                'views' => 1860,
-                'image' => 'https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=900&q=80',
-                'featured' => false,
-                'badge' => 'जलवायु',
-            ],
-            [
-                'id' => 10,
-                'slug' => 'monsoon-shift-agriculture',
-                'title' => 'मनसुन चक्रमा परिवर्तनले खेतीपातीमा असर',
-                'excerpt' => 'वर्षा सुरु हुने समय र यसको वितरणमा देखिएको फेरबदलले किसानको बाली लगाउने तालिका प्रभावित पारेको छ।',
-                'body' => 'मनसुनको समय र वर्षाको वितरणमा आएको परिवर्तनले किसानको बाली लगाउने तालिका प्रभावित पारेको छ। मौसमसम्बन्धी सूचना र स्थानीय अनुकूलन योजनाले खेतीपातीको जोखिम घटाउन सहयोग गर्ने विज्ञहरूको भनाइ छ।',
-                'category' => 'जलवायु परिवर्तन',
-                'category_slug' => 'climate-change',
-                'category_icon' => '🌦️',
-                'author' => 'प्रकाश अधिकारी',
-                'published_at' => 'गत साता',
-                'date' => '२०८१ मंसिर ९',
-                'reading_time' => '४ मिनेट',
-                'views' => 1492,
-                'image' => 'https://images.unsplash.com/photo-1501691223387-dd0500403074?auto=format&fit=crop&w=900&q=80',
-                'featured' => false,
-                'badge' => 'जलवायु',
-            ],
-            [
-                'id' => 11,
-                'slug' => 'riverbank-waste-control',
-                'title' => 'नदी किनारका बस्तीमा फोहोरमैला नियन्त्रण अभियान',
-                'excerpt' => 'स्थानीय समूहहरूले नदी किनारमा फोहोर संकलन र व्यवस्थापन सुधार्न अभियान थालेका छन्।',
-                'body' => 'नदी किनारका बस्तीमा फोहोरमैला व्यवस्थापन सुधार्न स्थानीय समूह र पालिकाले संयुक्त अभियान सुरु गरेका छन्। नियमित संकलन र जनचेतनामार्फत जलस्रोत प्रदूषण कम गर्ने लक्ष्य राखिएको छ।',
-                'category' => 'वातावरण',
-                'category_slug' => 'environment',
-                'category_icon' => '🌍',
-                'author' => 'सविता पौडेल',
-                'published_at' => 'गत साता',
-                'date' => '२०८१ मंसिर ८',
-                'reading_time' => '४ मिनेट',
-                'views' => 1240,
-                'image' => 'https://images.unsplash.com/photo-1437482078695-73f5ca6c96e2?auto=format&fit=crop&w=900&q=80',
-                'featured' => false,
-                'badge' => 'वातावरण',
-            ],
-            [
-                'id' => 12,
-                'slug' => 'urban-air-monitoring-centres',
-                'title' => 'सहरी क्षेत्रमा वायु प्रदूषण मापन केन्द्र विस्तार',
-                'excerpt' => 'वायु गुणस्तरबारे समयमै जानकारी दिन थप मापन केन्द्र स्थापना गरिँदैछ।',
-                'body' => 'सहरी क्षेत्रमा वायुको गुणस्तर मापन गर्न थप केन्द्रहरू स्थापना हुँदैछन्। संकलित तथ्यांक सार्वजनिक गरेर प्रदूषण नियन्त्रणका योजनालाई प्रभावकारी बनाउने लक्ष्य छ।',
-                'category' => 'वातावरण',
-                'category_slug' => 'environment',
-                'category_icon' => '🌍',
-                'author' => 'निरज अधिकारी',
-                'published_at' => 'गत साता',
-                'date' => '२०८१ मंसिर ७',
-                'reading_time' => '३ मिनेट',
-                'views' => 980,
-                'image' => 'https://images.unsplash.com/photo-1516937941344-00b4e0337589?auto=format&fit=crop&w=900&q=80',
-                'featured' => false,
-                'badge' => 'वातावरण',
-            ],
-            [
-                'id' => 13,
+                'id' => 103,
                 'slug' => 'wildlife-camera-trap-network',
                 'title' => 'वन्यजन्तुको बासस्थान जोगाउन क्यामेरा ट्र्याप विस्तार',
                 'excerpt' => 'वन क्षेत्रमा क्यामेरा ट्र्याप थपेर वन्यजन्तुको आवागमन र बासस्थानको अवस्था अध्ययन गरिँदैछ।',
-                'body' => 'वन्यजन्तुको आवागमन र बासस्थानबारे भरपर्दो जानकारी संकलन गर्न संरक्षणकर्मीहरूले क्यामेरा ट्र्याप विस्तार गरेका छन्। प्राप्त विवरणले जोखिमयुक्त क्षेत्र पहिचान र संरक्षण योजना बनाउन सहयोग गर्नेछ।',
+                'body' => 'वन्यजन्तुको आवागमन र बासस्थानबारे भरपर्दो जानकारी संकलन...',
                 'category' => 'वन्यजन्तु',
                 'category_slug' => 'wildlife',
                 'category_icon' => '🦏',
@@ -266,22 +308,130 @@ class PageController extends Controller
                 'badge' => 'वन्यजन्तु',
             ],
             [
-                'id' => 14,
+                'id' => 104,
                 'slug' => 'chitwan-rhino-census',
                 'title' => 'चितवन क्षेत्रमा गैँडाको गणना सुरु',
-                'excerpt' => 'नयाँ गणनाले गैँडाको संख्या, बासस्थान र संरक्षण आवश्यकताबारे अद्यावधिक विवरण दिनेछ।',
-                'body' => 'संरक्षणकर्मी र निकुञ्जका प्राविधिक टोलीले चितवन क्षेत्रमा गैँडाको गणना सुरु गरेका छन्। गणनाबाट प्राप्त तथ्यांकले बासस्थान व्यवस्थापन र संरक्षण कार्यक्रमको प्राथमिकता तय गर्न सहयोग गर्नेछ।',
+                'excerpt' => 'चितवन राष्ट्रिय निकुञ्जमा गैँडाको पछिल्लो अवस्था पत्ता लगाउन गणना सुरु गरिएको छ।',
+                'body' => 'गैँडाको संरक्षण र बासस्थानको मूल्याङ्कन...',
                 'category' => 'वन्यजन्तु',
                 'category_slug' => 'wildlife',
                 'category_icon' => '🦏',
-                'author' => 'मिना गुरुङ',
+                'author' => 'सुमन अधिकारी',
                 'published_at' => 'गत साता',
-                'date' => '२०८१ मंसिर ६',
+                'date' => '२०८१ मंसिर ७',
                 'reading_time' => '४ मिनेट',
-                'views' => 1560,
-                'image' => 'https://images.unsplash.com/photo-1501706362039-c6e13d9c3a7c?auto=format&fit=crop&w=900&q=80',
+                'views' => 1520,
+                'image' => 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=900&q=80',
                 'featured' => false,
                 'badge' => 'वन्यजन्तु',
+            ],
+            [
+                'id' => 105,
+                'slug' => 'himalayan-glacier-retreat',
+                'title' => 'हिमाली ग्लेशियर घट्दै जाँदा नदी प्रवाहमा परिवर्तन',
+                'excerpt' => 'पुर्वी नेपालका नदी स्रोत क्षेत्रमा ग्लेशियर घट्नाले कृषि र जलस्रोतमा पर्ने प्रभाव माथि अध्ययन जारी छ।',
+                'body' => 'हिमाली क्षेत्रमा तापमान वृद्धिका कारण...',
+                'category' => 'जलवायु परिवर्तन',
+                'category_slug' => 'climate-change',
+                'category_icon' => '🌦️',
+                'author' => 'अमृता राणा',
+                'published_at' => 'आज ५:५० बजे',
+                'date' => '२०८१ मंसिर १६',
+                'reading_time' => '७ मिनेट',
+                'views' => 3320,
+                'image' => 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
+                'featured' => false,
+                'badge' => 'जलवायु',
+            ],
+            [
+                'id' => 106,
+                'slug' => 'climate-lakes-risk',
+                'title' => 'जलवायु परिवर्तनले हिमाली तालको जोखिम बढायो',
+                'excerpt' => 'तापक्रम वृद्धि र अनियमित हिमपातले हिमाली तालको जलस्तरमा पार्ने असरबारे स्थानीय विज्ञहरूले अध्ययन गरिरहेका छन्।',
+                'body' => 'तापक्रम वृद्धि र अनियमित हिमपातले...',
+                'category' => 'जलवायु परिवर्तन',
+                'category_slug' => 'climate-change',
+                'category_icon' => '🌦️',
+                'author' => 'सरिता भण्डारी',
+                'published_at' => 'गत साता',
+                'date' => '२०८१ मंसिर १०',
+                'reading_time' => '५ मिनेट',
+                'views' => 1860,
+                'image' => 'https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=900&q=80',
+                'featured' => false,
+                'badge' => 'जलवायु',
+            ],
+            [
+                'id' => 107,
+                'slug' => 'monsoon-shift-agriculture',
+                'title' => 'मनसुन चक्रमा परिवर्तनले खेतीपातीमा असर',
+                'excerpt' => 'वर्षाको समय र मात्रामा आएको फेरबदलले परम्परागत बाली चक्रमा चुनौती थपेको छ।',
+                'body' => 'अनियमित वर्षा र खडेरीका कारण...',
+                'category' => 'जलवायु परिवर्तन',
+                'category_slug' => 'climate-change',
+                'category_icon' => '🌦️',
+                'author' => 'कमल अधिकारी',
+                'published_at' => 'गत साता',
+                'date' => '२०८१ मंसिर ९',
+                'reading_time' => '४ मिनेट',
+                'views' => 1430,
+                'image' => 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=900&q=80',
+                'featured' => false,
+                'badge' => 'जलवायु',
+            ],
+            [
+                'id' => 108,
+                'slug' => 'nepal-rivers-water-quality',
+                'title' => 'नेपालका प्रमुख नदीहरूमा पानीको गुणस्तर परीक्षण बढ्यो',
+                'excerpt' => 'वातावरण विभागले नदी प्रणालीको स्वच्छता मापनका लागि स्वचालित स्टेसन स्थापना गरेको छ।',
+                'body' => 'प्रमुख नदीहरूमा प्रदूषण रोकथाम र पानीको गुणस्तर परीक्षण...',
+                'category' => 'वातावरण',
+                'category_slug' => 'environment',
+                'category_icon' => '🌱',
+                'author' => 'सुरेश खनाल',
+                'published_at' => 'गत साता',
+                'date' => '२०८१ मंसिर ११',
+                'reading_time' => '५ मिनेट',
+                'views' => 1650,
+                'image' => 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=900&q=80',
+                'featured' => false,
+                'badge' => 'वातावरण',
+            ],
+            [
+                'id' => 109,
+                'slug' => 'riverbank-waste-control',
+                'title' => 'नदी किनारका बस्तीमा फोहोरमैला नियन्त्रण अभियान',
+                'excerpt' => 'स्थानीय समूहहरूले नदी किनारमा फोहोर संकलन र व्यवस्थापन सुधार्न अभियान थालेका छन्।',
+                'body' => 'नदी किनारका बस्तीमा फोहोरमैला व्यवस्थापन...',
+                'category' => 'वातावरण',
+                'category_slug' => 'environment',
+                'category_icon' => '🌱',
+                'author' => 'सविता पौडेल',
+                'published_at' => 'गत साता',
+                'date' => '२०८१ मंसिर ८',
+                'reading_time' => '४ मिनेट',
+                'views' => 1240,
+                'image' => 'https://images.unsplash.com/photo-1437482078695-73f5ca6c96e2?auto=format&fit=crop&w=900&q=80',
+                'featured' => false,
+                'badge' => 'वातावरण',
+            ],
+            [
+                'id' => 110,
+                'slug' => 'urban-air-monitoring-centres',
+                'title' => 'सहरी क्षेत्रमा वायु प्रदूषण मापन केन्द्र विस्तार',
+                'excerpt' => 'सहरी क्षेत्रमा हावाको गुणस्तर प्रत्यक्ष अनुगमन गर्न थप तीन स्टेसन थपिएका छन्।',
+                'body' => 'सहरी वायु प्रदूषण न्यूनीकरणका लागि...',
+                'category' => 'वातावरण',
+                'category_slug' => 'environment',
+                'category_icon' => '🌱',
+                'author' => 'दीपक जोशी',
+                'published_at' => 'गत साता',
+                'date' => '२०८१ मंसिर ६',
+                'reading_time' => '३ मिनेट',
+                'views' => 1380,
+                'image' => 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80',
+                'featured' => false,
+                'badge' => 'वातावरण',
             ],
         ];
     }
@@ -289,12 +439,16 @@ class PageController extends Controller
     private function categoryCards(): array
     {
         return [
-            ['name' => 'वन संरक्षण', 'slug' => 'forest-conservation', 'icon' => '🌲', 'count' => 24, 'image' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80'],
-            ['name' => 'वन्यजन्तु', 'slug' => 'wildlife', 'icon' => '🦏', 'count' => 17, 'image' => 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=900&q=80'],
-            ['name' => 'वातावरण', 'slug' => 'environment', 'icon' => '🌍', 'count' => 18, 'image' => 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80'],
-            ['name' => 'जलवायु परिवर्तन', 'slug' => 'climate-change', 'icon' => '🌦️', 'count' => 12, 'image' => 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=900&q=80'],
-            ['name' => 'सामुदायिक वन', 'slug' => 'community-forest', 'icon' => '🌱', 'count' => 14, 'image' => 'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=900&q=80'],
-            ['name' => 'राष्ट्रिय निकुञ्ज', 'slug' => 'national-park', 'icon' => '🏞️', 'count' => 9, 'image' => 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=900&q=80'],
+            ['name' => 'सहकारी समाचार', 'slug' => 'sahakari-samachar', 'icon' => '🤝', 'count' => 28, 'image' => 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=900&q=80'],
+            ['name' => 'बचत तथा ऋण', 'slug' => 'bachat-rin', 'icon' => '💰', 'count' => 24, 'image' => 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=900&q=80'],
+            ['name' => 'आर्थिक समाचार', 'slug' => 'aarthik-samachar', 'icon' => '📈', 'count' => 22, 'image' => 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80'],
+            ['name' => 'नीति तथा नियम', 'slug' => 'sahakari-niti-niyam', 'icon' => '📜', 'count' => 18, 'image' => 'https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=900&q=80'],
+            ['name' => 'सहकारी शिक्षा', 'slug' => 'sahakari-shiksha', 'icon' => '📚', 'count' => 19, 'image' => 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80'],
+            ['name' => 'सफलता कथा', 'slug' => 'safalta-katha', 'icon' => '🌟', 'count' => 16, 'image' => 'https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=900&q=80'],
+            ['name' => 'वन संरक्षण', 'slug' => 'forest-conservation', 'icon' => '🌲', 'count' => 12, 'image' => 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80'],
+            ['name' => 'वन्यजन्तु', 'slug' => 'wildlife', 'icon' => '🦏', 'count' => 10, 'image' => 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=900&q=80'],
+            ['name' => 'वातावरण', 'slug' => 'environment', 'icon' => '🌱', 'count' => 8, 'image' => 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=900&q=80'],
+            ['name' => 'जलवायु परिवर्तन', 'slug' => 'climate-change', 'icon' => '🌦️', 'count' => 9, 'image' => 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80'],
         ];
     }
 
@@ -302,22 +456,12 @@ class PageController extends Controller
     {
         return [
             ['title' => 'हिमाली वन', 'category' => 'वन संरक्षण', 'image' => 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80'],
-            ['title' => 'फूलपाङ्ग्रा', 'category' => 'वन्यजन्तु', 'image' => 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=900&q=80'],
-            ['title' => 'नदीको किनार', 'category' => 'वातावरण', 'image' => 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=900&q=80'],
-            ['title' => 'जंगलको रंग', 'category' => 'राष्ट्रिय निकुञ्ज', 'image' => 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=900&q=80'],
-            ['title' => 'वन्य जीवन', 'category' => 'वन्यजन्तु', 'image' => 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=900&q=80'],
-            ['title' => 'सामुदायिक वृक्षारोपण', 'category' => 'सामुदायिक वन', 'image' => 'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=900&q=80'],
-            ['title' => 'पनासको विदाई', 'category' => 'वन संरक्षण', 'image' => 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80'],
-            ['title' => 'मौसम परिवर्तन', 'category' => 'जलवायु परिवर्तन', 'image' => 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=900&q=80'],
-        ];
-    }
-
-    private function teamMembers(): array
-    {
-        return [
-            ['name' => 'दिपक राणा', 'role' => 'कार्यकारी निर्देशक', 'image' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=80'],
-            ['name' => 'सरस्वती पौडेल', 'role' => 'पर्यावरण रिपोर्टर', 'image' => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=500&q=80'],
-            ['name' => 'अनिल श्रेष्ठ', 'role' => 'वन संरक्षण सहयोगी', 'image' => 'https://images.unsplash.com/photo-1504593811423-6dd665756598?auto=format&fit=crop&w=500&q=80'],
+            ['title' => 'सहकारी वार्षिक साधारण सभा', 'category' => 'कार्यक्रम तथा गतिविधि', 'image' => 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=900&q=80'],
+            ['title' => 'ग्रामीण महिला साक्षरता तालिम', 'category' => 'सहकारी शिक्षा', 'image' => 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80'],
+            ['title' => 'सामूहिक कृषि परियोजना अवलोकन', 'category' => 'सफलता कथा', 'image' => 'https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=900&q=80'],
+            ['title' => 'सहकारी नेतृत्व गोष्ठी', 'category' => 'सहकारी समाचार', 'image' => 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=80'],
+            ['title' => 'डिजिटल बैंकिङ अभिमुखीकरण', 'category' => 'बचत तथा ऋण', 'image' => 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=900&q=80'],
+            ['title' => 'उत्कृष्ट सहकारी उद्यमी सम्मान', 'category' => 'सफलता कथा', 'image' => 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=80'],
         ];
     }
 
@@ -328,14 +472,15 @@ class PageController extends Controller
             ['title' => 'प्रकृति पर्यटन', 'slug' => 'national-park', 'label' => 'Travel Guide', 'icon' => '🦌', 'image' => 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=600&q=80', 'description' => 'पर्यटन र संरक्षण बीचको संतुलन'],
             ['title' => 'जल संरक्षण', 'slug' => 'environment', 'label' => 'Water Watch', 'icon' => '💧', 'image' => 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=600&q=80', 'description' => 'नदी र जलाशयको स्थिरता'],
             ['title' => 'वन्यजन्तु', 'slug' => 'wildlife', 'label' => 'Wildlife', 'icon' => '🦏', 'image' => 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=600&q=80', 'description' => 'जीवविविधता र आवास संरक्षण'],
-            ['title' => 'आग्लो फायर', 'slug' => 'forest-conservation', 'label' => 'Risk Monitor', 'icon' => '🔥', 'image' => 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=600&q=80', 'description' => 'द्वितीय श्रेणी वनमा जोखिम'],
-            ['title' => 'ग्रामिण वन', 'slug' => 'community-forest', 'label' => 'Community', 'icon' => '🌱', 'image' => 'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=600&q=80', 'description' => 'स्थानीय नेतृत्वमा संरक्षण'],
-            ['title' => 'मौसम परिवर्तन', 'slug' => 'climate-change', 'label' => 'Climate', 'icon' => '🌦️', 'image' => 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=600&q=80', 'description' => 'पर्यावरणीय परिवर्तन र असर'],
-            ['title' => 'शिक्षा अभियान', 'slug' => 'community-forest', 'label' => 'Youth', 'icon' => '🎓', 'image' => 'https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?auto=format&fit=crop&w=600&q=80', 'description' => 'विद्यार्थीलाई संरक्षण शिक्षा'],
-            ['title' => 'निती अनुगमन', 'slug' => 'forest-conservation', 'label' => 'Policy', 'icon' => '📜', 'image' => 'https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=600&q=80', 'description' => 'सरकारी नीति र प्रभाव'],
-            ['title' => 'संकट व्यवस्थापन', 'slug' => 'wildlife', 'label' => 'Response', 'icon' => '🚑', 'image' => 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?auto=format&fit=crop&w=600&q=80', 'description' => 'जंगली घटनामा तत्काल सहयोग'],
-            ['title' => 'पर्यावरण सर्वेक्षण', 'slug' => 'environment', 'label' => 'Survey', 'icon' => '📊', 'image' => 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=80', 'description' => 'डाटा आधारित संरक्षण रिपोर्ट'],
-            ['title' => 'स्थानीय आवाज', 'slug' => 'community-forest', 'label' => 'Voices', 'icon' => '🗣️', 'image' => 'https://images.unsplash.com/photo-1501691223387-dd0500403074?auto=format&fit=crop&w=600&q=80', 'description' => 'समुदायका कथाहरू र अनुभव'],
+        ];
+    }
+
+    private function teamMembers(): array
+    {
+        return [
+            ['name' => 'माधवप्रसाद दाहाल', 'role' => 'प्रधान सम्पादक (Chief Editor)', 'image' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80'],
+            ['name' => 'सुनिता श्रेष्ठ', 'role' => 'वरिष्ठ वित्तीय रिपोर्टर (Senior Reporter)', 'image' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=500&q=80'],
+            ['name' => 'अनिल खड्का', 'role' => 'सहकारी अनुसन्धान तथा विश्लेषण प्रमुख', 'image' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=80'],
         ];
     }
 
@@ -376,10 +521,43 @@ class PageController extends Controller
             ->take(5)
             ->values()
             ->all();
+
         $breakingNews = $mergedStories
-            ->take(5)
+            ->where('is_breaking', true)
             ->pluck('title')
             ->all();
+
+        if (empty($breakingNews)) {
+            $breakingNews = $mergedStories->take(5)->pluck('title')->all();
+        }
+
+        // Section slices for homepage
+        $cooperativeNews = $mergedStories->filter(function (array $s) {
+            return in_array($s['category_slug'], ['sahakari-samachar', 'bachat-rin', 'sahakari-niti-niyam'], true);
+        })->take(4)->values()->all();
+
+        $financialNews = $mergedStories->filter(function (array $s) {
+            return in_array($s['category_slug'], ['aarthik-samachar', 'banking-samachar'], true);
+        })->take(4)->values()->all();
+
+        $policyNews = $mergedStories->filter(function (array $s) {
+            return in_array($s['category_slug'], ['sahakari-niti-niyam', 'sarkari-suchana'], true);
+        })->take(3)->values()->all();
+
+        $educationNews = $mergedStories->filter(function (array $s) {
+            return in_array($s['category_slug'], ['sahakari-shiksha'], true);
+        })->take(3)->values()->all();
+
+        $successStories = $mergedStories->filter(function (array $s) {
+            return in_array($s['category_slug'], ['safalta-katha'], true);
+        })->take(3)->values()->all();
+
+        $opinions = $mergedStories->filter(function (array $s) {
+            return in_array($s['category_slug'], ['bichar-bishleshan', 'antarwarta'], true);
+        })->take(3)->values()->all();
+
+        $heroSliderStories = $mergedStories->take(3)->all();
+
         $currentTime = now();
         $homeAdvertisements = Advertisement::query()
             ->where('active', true)
@@ -401,39 +579,44 @@ class PageController extends Controller
             'latest' => $latestItems,
             'trending' => $trending,
             'categories' => $this->homeCategoryCards($publishedStories),
-            'highlights' => $this->homeHighlights(),
             'breakingNews' => $breakingNews,
             'gallery' => array_slice($this->galleryItems(), 0, 6),
             'homeAdvertisements' => $homeAdvertisements,
+            'insights' => $this->homeHighlights(),
+            'cooperativeNews' => $cooperativeNews,
+            'financialNews' => $financialNews,
+            'policyNews' => $policyNews,
+            'educationNews' => $educationNews,
+            'successStories' => $successStories,
+            'opinions' => $opinions,
+            'heroSliderStories' => $heroSliderStories,
         ]);
     }
 
-    /**
-     * Convert a published database story to the card structure used by public views.
-     *
-     * @return array<string, mixed>
-     */
     private function newsCardData(News $story): array
     {
-        $categorySlug = $story->category?->slug ?? '';
+        $categorySlug = $story->category?->slug ?: 'sahakari-samachar';
 
         return [
             'id' => $story->id,
             'slug' => $story->slug,
             'title' => $story->title,
+            'title_en' => $story->title_en ?? '',
             'excerpt' => $story->excerpt ?? '',
             'body' => $story->content ?? '',
-            'category' => $story->category?->name ?? 'Uncategorized',
+            'category' => $story->category?->name ?? 'सहकारी समाचार',
             'category_slug' => $categorySlug,
             'category_icon' => $this->categoryIcon($categorySlug),
-            'author' => $story->author ?? 'Editorial team',
+            'author' => $story->author ?? 'सम्पादकीय समूह',
+            'reporter' => $story->reporter ?? '',
             'published_at' => $story->created_at?->format('M d, Y') ?? '',
             'date' => $story->created_at?->format('M d, Y') ?? '',
             'reading_time' => $story->readTime(),
             'views' => (int) $story->views,
             'image' => $this->resolveStoryImage($story->image_url, $categorySlug),
             'featured' => (bool) $story->featured,
-            'badge' => $story->category?->name ?? 'News',
+            'is_breaking' => (bool) $story->is_breaking,
+            'badge' => $story->category?->name ?? 'समाचार',
         ];
     }
 
@@ -451,23 +634,24 @@ class PageController extends Controller
     private function defaultStoryImage(string $categorySlug): string
     {
         return match ($categorySlug) {
-            'wildlife' => 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=1200&q=80',
-            'climate', 'climate-change' => 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1200&q=80',
-            'environment', 'conservation' => 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80',
-            'community', 'community-forest' => 'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=1200&q=80',
-            'national-park', 'tourism' => 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1200&q=80',
-            default => 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80',
+            'bachat-rin' => 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=1200&q=80',
+            'aarthik-samachar', 'banking-samachar' => 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80',
+            'sahakari-niti-niyam', 'sarkari-suchana' => 'https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=1200&q=80',
+            'sahakari-shiksha' => 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80',
+            'safalta-katha' => 'https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=1200&q=80',
+            'bichar-bishleshan', 'antarwarta' => 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=80',
+            default => 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1200&q=80',
         };
     }
 
-    /**
-     * @return list<array{name: string, slug: string, icon: string, count: int, image: string}>
-     */
     private function homeCategoryCards(Collection $publishedStories): array
     {
         $categories = Category::query()
+            ->where('is_active', true)
             ->withCount(['news as published_news_count' => fn ($query) => $query->where('status', 'published')])
-            ->orderBy('name')
+            ->orderBy('order')
+            ->orderBy('id')
+            ->take(6)
             ->get();
 
         if ($categories->isEmpty()) {
@@ -475,44 +659,17 @@ class PageController extends Controller
         }
 
         $storiesByCategory = $publishedStories->groupBy('category_id');
-        $icons = [
-            'forest' => '🌲',
-            'forest-conservation' => '🌲',
-            'wildlife' => '🦏',
-            'climate' => '🌦️',
-            'climate-change' => '🌦️',
-            'environment' => '🌍',
-            'community' => '🌱',
-            'community-forest' => '🌱',
-            'national-park' => '🏞️',
-            'tourism' => '🏞️',
-            'conservation' => '🌍',
-        ];
 
-        $defaultImages = [
-            'forest' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
-            'forest-conservation' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
-            'wildlife' => 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=900&q=80',
-            'environment' => 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80',
-            'conservation' => 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80',
-            'climate' => 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=900&q=80',
-            'climate-change' => 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=900&q=80',
-            'community' => 'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=900&q=80',
-            'community-forest' => 'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=900&q=80',
-            'national-park' => 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=900&q=80',
-            'tourism' => 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=900&q=80',
-        ];
-
-        return $categories->map(function (Category $category) use ($storiesByCategory, $icons, $defaultImages): array {
+        return $categories->map(function (Category $category) use ($storiesByCategory): array {
             $categoryStories = $storiesByCategory->get($category->id, collect());
             $representativeStory = $categoryStories->sortByDesc('views')->first();
 
             return [
                 'name' => $category->name,
                 'slug' => $category->slug,
-                'icon' => $icons[$category->slug] ?? '🌿',
+                'icon' => $this->categoryIcon($category->slug),
                 'count' => (int) $category->published_news_count,
-                'image' => $representativeStory ? $this->resolveStoryImage($representativeStory->image_url, $category->slug) : ($defaultImages[$category->slug] ?? 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80'),
+                'image' => $representativeStory ? $this->resolveStoryImage($representativeStory->image_url, $category->slug) : $this->defaultStoryImage($category->slug),
             ];
         })->all();
     }
@@ -520,13 +677,19 @@ class PageController extends Controller
     private function categoryIcon(string $slug): string
     {
         return match ($slug) {
-            'forest', 'forest-conservation' => '🌲',
-            'wildlife' => '🦏',
-            'climate', 'climate-change' => '🌦️',
-            'environment', 'conservation' => '🌍',
-            'community', 'community-forest' => '🌱',
-            'national-park', 'tourism' => '🏞️',
-            default => '🌿',
+            'sahakari-samachar' => '🤝',
+            'bachat-rin' => '💰',
+            'aarthik-samachar' => '📈',
+            'banking-samachar' => '🏦',
+            'sahakari-niti-niyam' => '📜',
+            'sarkari-suchana' => '📢',
+            'sahakari-shiksha' => '📚',
+            'bichar-bishleshan' => '💡',
+            'safalta-katha' => '🌟',
+            'antarwarta' => '🎙️',
+            'karyakram-gatibidhi' => '📅',
+            'international-cooperative' => '🌐',
+            default => '📰',
         };
     }
 
@@ -539,6 +702,9 @@ class PageController extends Controller
             ->first();
 
         if ($story) {
+            // Increment view count
+            $story->increment('views');
+
             $article = $this->newsCardData($story);
             $related = News::query()
                 ->with('category')
@@ -578,6 +744,7 @@ class PageController extends Controller
 
         $comments = ArticleComment::query()
             ->where('article_slug', $article['slug'])
+            ->where('is_approved', true)
             ->latest()
             ->get();
 
@@ -602,15 +769,33 @@ class PageController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
+            'email' => ['nullable', 'email', 'max:100'],
             'body' => ['required', 'string', 'max:2000'],
         ]);
 
         ArticleComment::create([
             'article_slug' => $slug,
-            ...$validated,
+            'name' => $validated['name'],
+            'email' => $validated['email'] ?? null,
+            'body' => $validated['body'],
+            'is_approved' => true, // default approved or awaiting moderation
         ]);
 
-        return redirect()->to(route('news.show', $slug).'#comments')->with('success', 'Your comment has been added.');
+        return redirect()->to(route('news.show', $slug).'#comments')->with('success', 'तपाईंको प्रतिक्रिया सफलतापूर्वक दर्ता भयो। धन्यवाद!');
+    }
+
+    public function subscribeNewsletter(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+        ]);
+
+        NewsletterSubscriber::query()->firstOrCreate(
+            ['email' => strtolower(trim($validated['email']))],
+            ['is_active' => true]
+        );
+
+        return back()->with('newsletter_success', 'धन्यवाद! तपाईं सहकारी खबरको नियमित सूचना तथा न्युजलेटरमा जोडिनुभएको छ।');
     }
 
     public function search(Request $request)
@@ -619,7 +804,6 @@ class PageController extends Controller
         $category = $request->input('category', 'all');
         $normalizedQuery = strtolower($query);
 
-        // Build a merged pool: DB published articles + static fallback items
         $publishedStories = News::query()
             ->with('category')
             ->where('status', 'published')
@@ -638,7 +822,6 @@ class PageController extends Controller
             $pool = $fallbackItems;
         }
 
-        // Apply keyword filter
         if ($normalizedQuery !== '') {
             $pool = $pool->filter(function (array $item) use ($normalizedQuery): bool {
                 $searchableText = implode(' ', [
@@ -653,7 +836,6 @@ class PageController extends Controller
             })->values();
         }
 
-        // Apply category filter
         if ($category !== 'all' && $category !== '') {
             $pool = $pool->filter(function (array $item) use ($category): bool {
                 return $item['category'] === $category
@@ -661,23 +843,31 @@ class PageController extends Controller
             })->values();
         }
 
+        $allCategories = Category::query()->where('is_active', true)->orderBy('name')->pluck('name')->all();
+        if (empty($allCategories)) {
+            $allCategories = collect($this->categoryCards())->pluck('name')->all();
+        }
+
         return view('search', [
             'query' => $query,
             'category' => $category,
             'results' => $pool->all(),
-            'categories' => collect($this->categoryCards())->pluck('name')->all(),
+            'categories' => $allCategories,
         ]);
     }
 
     public function about()
     {
+        $aboutPage = Page::query()->where('slug', 'about-us')->first();
+
         return view('about', [
             'team' => $this->teamMembers(),
+            'aboutContent' => $aboutPage?->content,
             'stats' => [
-                ['label' => 'सहयोगितामूलक वन क्षेत्र', 'value' => '१.२ मिलियन हेक्टर'],
-                ['label' => 'वर्षिय समाचार', 'value' => '१०,०००+'],
-                ['label' => 'सक्रिय साझेदार', 'value' => '१२५'],
-                ['label' => 'प्रमुख अभियान', 'value' => '१८'],
+                ['label' => 'नेपालभरका सहकारी संस्था', 'value' => '३०,०००+'],
+                ['label' => 'आबद्ध सदस्य संख्या', 'value' => '७३ लाख+'],
+                ['label' => 'कुल बचत परिचालन', 'value' => '४.७ खर्ब'],
+                ['label' => 'ऋण लगानी तथा उद्यम', 'value' => '४.२ खर्ब'],
             ],
         ]);
     }
@@ -685,6 +875,24 @@ class PageController extends Controller
     public function contact()
     {
         return view('contact');
+    }
+
+    public function editorialPolicy()
+    {
+        $page = Page::query()->where('slug', 'editorial-policy')->first();
+
+        return view('editorial-policy', [
+            'page' => $page,
+        ]);
+    }
+
+    public function advertise()
+    {
+        $page = Page::query()->where('slug', 'advertise-with-us')->first();
+
+        return view('advertise', [
+            'page' => $page,
+        ]);
     }
 
     public function privacy()
@@ -704,73 +912,84 @@ class PageController extends Controller
 
     public function gallery()
     {
+        $allMedia = News::query()
+            ->whereNotNull('image_url')
+            ->where('status', 'published')
+            ->latest()
+            ->take(24)
+            ->get();
+
+        $items = $allMedia->isNotEmpty()
+            ? $allMedia->map(fn (News $n) => [
+                'title' => $n->title,
+                'category' => $n->category?->name ?? 'सहकारी गतिविधि',
+                'image' => $n->image_url,
+            ])->all()
+            : $this->galleryItems();
+
         return view('gallery', [
-            'galleryItems' => $this->galleryItems(),
+            'galleryItems' => $items,
             'categories' => collect($this->categoryCards())->pluck('name')->all(),
         ]);
     }
 
     public function category(string $slug)
     {
-        $categories = [
-            'forest-conservation' => [
-                'title' => 'वन संरक्षण',
-                'description' => 'वन संरक्षण, सामुदायिक वन, र वातावरणीय लचिलोपनका विषयमा तथ्यपरक समाचार र रिपोर्टहरू।',
-                'hero' => 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80',
+        $categoriesMap = [
+            'sahakari-samachar' => [
+                'title' => 'सहकारी समाचार',
+                'description' => 'नेपालभरका सहकारी संस्था, अभियान, महासंघ र स्थानीय विकासका गतिविधिबारे ताजा समाचार।',
+                'hero' => 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1200&q=80',
             ],
-            'forest' => [
-                'title' => 'वन',
-                'description' => 'वन नीति, वृक्षरोपण, र राष्ट्रिय वन व्यवस्थापनका समाचार र अनुसन्धानहरू।',
-                'hero' => 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80',
+            'bachat-rin' => [
+                'title' => 'बचत तथा ऋण',
+                'description' => 'बचत तथा ऋण सहकारी, ब्याजदर, तरलता व्यवस्थापन, बचतकर्ता सुरक्षा र वित्तीय विश्लेषण।',
+                'hero' => 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=1200&q=80',
             ],
-            'wildlife' => [
-                'title' => 'वन्यजन्तु',
-                'description' => 'वन्यजन्तु संरक्षण, आवासको सुरक्षा, र प्राकृतिक विविधताको संरक्षणसँग सम्बन्धित खबरहरू।',
-                'hero' => 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=1200&q=80',
+            'aarthik-samachar' => [
+                'title' => 'आर्थिक समाचार',
+                'description' => 'राष्ट्रिय अर्थतन्त्र, बजेट, व्यापार, लगानी, उत्पादन तथा उद्यमशीलताका मुख्य खबरहरू।',
+                'hero' => 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80',
             ],
-            'environment' => [
-                'title' => 'वातावरण',
-                'description' => 'भौतिक वातावरण, जलस्रोत, र संधै सुरुचिरा विषयवस्तुमा आधारित रिपोर्टिङ।',
-                'hero' => 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=80',
+            'banking-samachar' => [
+                'title' => 'बैंकिङ समाचार',
+                'description' => 'नेपाल राष्ट्र बैंक, वाणिज्य बैंक, विकास बैंक र वित्तीय बजारका नीतिगत अपडेटहरू।',
+                'hero' => 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=1200&q=80',
             ],
-            'conservation' => [
-                'title' => 'संरक्षण',
-                'description' => 'प्राकृतिक वासस्थान, जैविक विविधता, र वातावरणीय संरक्षणका समाचारहरू।',
-                'hero' => 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=80',
+            'sahakari-niti-niyam' => [
+                'title' => 'सहकारी नीति तथा नियम',
+                'description' => 'सहकारी ऐन, नियमावली, सरकारी निर्देशन, मापदण्ड र कानुनी सुधारका विषयहरू।',
+                'hero' => 'https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=1200&q=80',
             ],
-            'climate-change' => [
-                'title' => 'जलवायु परिवर्तन',
-                'description' => 'जलवायु परिवर्तन, ग्लेशियर घट्ने phenomena, र जनजीवनमा असर पार्ने विषयहरू।',
-                'hero' => 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1200&q=80',
+            'sarkari-suchana' => [
+                'title' => 'सरकारी सूचना',
+                'description' => 'सहकारी विभाग, मन्त्रालय तथा नियामक निकायका आधिकारिक सूचना तथा परिपत्रहरू।',
+                'hero' => 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80',
             ],
-            'climate' => [
-                'title' => 'जलवायु',
-                'description' => 'जलवायु परिवर्तन र वातावरणीय प्रभावसम्बन्धी अध्ययन तथा रिपोर्टहरू।',
-                'hero' => 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1200&q=80',
+            'sahakari-shiksha' => [
+                'title' => 'सहकारी शिक्षा',
+                'description' => 'वित्तीय साक्षरता, सुशासन, सहकारी सिद्धान्त र सदस्य सचेतना सम्बन्धी ज्ञानवर्धक सामग्री।',
+                'hero' => 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80',
             ],
-            'community-forest' => [
-                'title' => 'सामुदायिक वन',
-                'description' => 'स्थानीय समुदायले नेतृत्व गरेका वन संरक्षण, वृक्षरोपण, र दिगो व्यवस्थापनका समाचारहरू।',
-                'hero' => 'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=1200&q=80',
+            'safalta-katha' => [
+                'title' => 'सफलता कथा',
+                'description' => 'सहकारीको माध्यमबाट आत्मनिर्भर बनेका उद्यमी, कृषक र उदाहरणीय संस्थाका वास्तविक कथाहरू।',
+                'hero' => 'https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=1200&q=80',
             ],
-            'community' => [
-                'title' => 'समुदाय',
-                'description' => 'स्थानीय समुदायको सहभागिता, संरक्षण प्रयास र सामुदायिक वनका उपलब्धि।',
-                'hero' => 'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?auto=format&fit=crop&w=1200&q=80',
-            ],
-            'national-park' => [
-                'title' => 'राष्ट्रिय निकुञ्ज',
-                'description' => 'राष्ट्रिय निकुञ्ज, जैविक विविधता, वन्यजन्तु संरक्षण, र प्रकृति पर्यटनसम्बन्धी रिपोर्टहरू।',
-                'hero' => 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1200&q=80',
-            ],
-            'tourism' => [
-                'title' => 'पर्यटन',
-                'description' => 'प्रकृति पर्यटन, पदमार्ग, र पर्यापर्यटन व्यवस्थापनका ताजा समाचारहरू।',
-                'hero' => 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1200&q=80',
+            'bichar-bishleshan' => [
+                'title' => 'विचार तथा विश्लेषण',
+                'description' => 'सहकारी विज्ञ, अर्थशास्त्री र अभियानकर्मीहरूका विश्लेषणात्मक लेख, धारणा र स्तम्भ।',
+                'hero' => 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80',
             ],
         ];
 
-        $fallbackCategory = $categories[$slug] ?? $categories['forest-conservation'];
+        // Fallback for old slugs
+        $fallbackCategory = $categoriesMap[$slug] ?? [
+            'title' => 'सहकारी समाचार',
+            'description' => 'सहकारी तथा वित्तीय क्षेत्रका ताजा समाचार तथा सूचनाहरू।',
+            'hero' => 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1200&q=80',
+        ];
+
         $databaseCategory = Category::query()->where('slug', $slug)->first();
 
         if ($databaseCategory) {
@@ -784,15 +1003,11 @@ class PageController extends Controller
 
             $categoryData = [
                 'title' => $databaseCategory->name,
-                'description' => $databaseCategory->description ?: ($fallbackCategory['description'] ?? 'Latest published stories in '.$databaseCategory->name.'.'),
+                'description' => $databaseCategory->description ?: ($fallbackCategory['description'] ?? 'ताजा समाचार - '.$databaseCategory->name),
                 'hero' => $heroImage,
             ];
 
-            $filteredFallback = array_values(array_filter($this->newsItems(), fn ($item) => ($item['category_slug'] ?? '') === $slug || $slug === 'forest-conservation' && $item['category_slug'] === 'forest-conservation'));
-            if (empty($filteredFallback)) {
-                $filteredFallback = array_values(array_filter($this->newsItems(), fn ($item) => ($item['category'] ?? '') === $databaseCategory->name));
-            }
-
+            $filteredFallback = array_values(array_filter($this->newsItems(), fn ($item) => ($item['category_slug'] ?? '') === $slug));
             $articles = ! empty($dbArticles) ? $dbArticles : (! empty($filteredFallback) ? $filteredFallback : $this->newsItems());
 
             return view('category', [
@@ -801,12 +1016,7 @@ class PageController extends Controller
             ]);
         }
 
-        $filtered = array_values(array_filter($this->newsItems(), fn ($item) => ($item['category_slug'] ?? '') === $slug || $slug === 'forest-conservation' && $item['category_slug'] === 'forest-conservation'));
-
-        if (empty($filtered) && $slug !== 'forest-conservation') {
-            $filtered = array_values(array_filter($this->newsItems(), fn ($item) => $item['category'] === $fallbackCategory['title']));
-        }
-
+        $filtered = array_values(array_filter($this->newsItems(), fn ($item) => ($item['category_slug'] ?? '') === $slug));
         if (empty($filtered)) {
             $filtered = $this->newsItems();
         }
@@ -816,6 +1026,10 @@ class PageController extends Controller
             'articles' => $filtered,
         ]);
     }
+
+    // ==========================================
+    // ADMIN NEWSROOM CONTROLLER METHODS
+    // ==========================================
 
     public function adminDashboard()
     {
@@ -827,6 +1041,7 @@ class PageController extends Controller
             ->groupBy('month_key')
             ->get()
             ->keyBy('month_key');
+
         $monthlyNews = collect(range(0, 11))->map(function (int $offset) use ($from, $monthlyRows): array {
             $month = $from->copy()->addMonths($offset);
             $row = $monthlyRows->get($month->format('Y-m'));
@@ -837,6 +1052,7 @@ class PageController extends Controller
                 'views' => (int) ($row?->total_views ?? 0),
             ];
         })->all();
+
         $publishedToday = News::query()->where('status', 'published')->whereDate('created_at', $now->toDateString());
         $totalViews = (int) News::query()->sum('views');
         $categoryStats = Category::query()
@@ -854,6 +1070,8 @@ class PageController extends Controller
             'viewCount' => $totalViews,
             'publishedToday' => $publishedToday->count(),
             'todayViews' => (int) News::query()->where('status', 'published')->whereDate('created_at', $now->toDateString())->sum('views'),
+            'subscribersCount' => NewsletterSubscriber::query()->count(),
+            'commentsCount' => ArticleComment::query()->count(),
             'monthlyNews' => $monthlyNews,
             'categoryStats' => $categoryStats,
             'maxMonthlyNews' => max(1, max(array_column($monthlyNews, 'articles'))),
@@ -863,12 +1081,6 @@ class PageController extends Controller
         ]);
     }
 
-    /**
-     * Columns the articles table can be sorted by. `category` and `read_time`
-     * are not plain news columns, so they are resolved separately below.
-     *
-     * @var list<string>
-     */
     private const ARTICLE_SORT_COLUMNS = ['title', 'category', 'author', 'status', 'read_time', 'views'];
 
     public function adminArticles()
@@ -914,8 +1126,6 @@ class PageController extends Controller
                 ->orderBy('categories.name', $sortDirection)
                 ->orderBy('news.id', 'desc');
         } elseif ($sortKey === 'read_time') {
-            // Read time is derived from text length at render time, so the same
-            // length expression is used to keep the SQL order consistent.
             $query->orderByRaw(
                 '(LENGTH(news.title) + LENGTH(COALESCE(news.excerpt, \'\')) + LENGTH(COALESCE(news.content, \'\'))) '.$sortDirection
             )->orderBy('news.id', 'desc');
@@ -976,10 +1186,103 @@ class PageController extends Controller
         ]);
     }
 
+    public function storeArticle(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', 'unique:news'],
+            'excerpt' => ['nullable', 'string'],
+            'content' => ['nullable', 'string'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'status' => ['required', 'in:draft,published,pending'],
+            'image_url' => ['nullable', 'url'],
+            'author' => ['nullable', 'string', 'max:255'],
+            'reporter' => ['nullable', 'string', 'max:255'],
+            'tags' => ['nullable', 'string', 'max:255'],
+            'featured' => ['nullable', 'boolean'],
+            'is_breaking' => ['nullable', 'boolean'],
+            'seo_title' => ['nullable', 'string', 'max:255'],
+            'seo_description' => ['nullable', 'string'],
+        ]);
+
+        News::create([
+            ...$validated,
+            'featured' => $request->boolean('featured'),
+            'is_breaking' => $request->boolean('is_breaking'),
+            'views' => 0,
+        ]);
+
+        return redirect()->route('admin.articles')->with('success', 'Article created successfully.');
+    }
+
+    public function updateArticle(Request $request, int $id)
+    {
+        $article = News::findOrFail($id);
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', 'unique:news,slug,'.$article->id],
+            'excerpt' => ['nullable', 'string'],
+            'content' => ['nullable', 'string'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'status' => ['required', 'in:draft,published,pending'],
+            'image_url' => ['nullable', 'url'],
+            'author' => ['nullable', 'string', 'max:255'],
+            'reporter' => ['nullable', 'string', 'max:255'],
+            'tags' => ['nullable', 'string', 'max:255'],
+            'seo_title' => ['nullable', 'string', 'max:255'],
+            'seo_description' => ['nullable', 'string'],
+        ]);
+
+        $article->update([
+            ...$validated,
+            'featured' => $request->boolean('featured'),
+            'is_breaking' => $request->boolean('is_breaking'),
+        ]);
+
+        return redirect()->back()->with('success', 'Article updated successfully.');
+    }
+
+    public function toggleArticleStatus(int $id)
+    {
+        $article = News::findOrFail($id);
+        $article->update([
+            'status' => $article->status === 'published' ? 'draft' : 'published',
+        ]);
+
+        return redirect()->back()->with('success', 'Article marked as '.$article->status.'.');
+    }
+
+    public function toggleArticleFeatured(int $id)
+    {
+        $article = News::findOrFail($id);
+        $article->update(['featured' => ! $article->featured]);
+
+        return redirect()->back()->with('success', $article->featured ? 'Article featured on homepage.' : 'Article removed from featured.');
+    }
+
+    public function toggleArticleBreaking(int $id)
+    {
+        $article = News::findOrFail($id);
+        $article->update(['is_breaking' => ! $article->is_breaking]);
+
+        return redirect()->back()->with('success', $article->is_breaking ? 'Article marked as breaking news.' : 'Article removed from breaking news.');
+    }
+
+    public function deleteArticle(int $id)
+    {
+        $article = News::findOrFail($id);
+        $article->delete();
+
+        return redirect()->route('admin.articles')->with('success', 'Article deleted.');
+    }
+
     public function adminCategories(Request $request)
     {
         $perPage = (int) $request->input('per_page', 10);
-        $items = Category::query()->withCount('news')->latest()->paginate($perPage)->withQueryString();
+        $items = Category::query()->withCount('news')->orderBy('order')->orderBy('id')->paginate($perPage)->withQueryString();
 
         return $this->adminSection('Categories', 'Editorial sections and topic coverage', [], $items, 'categories', [
             'tableColumns' => ['Name', 'News count', 'Status', 'Actions'],
@@ -991,6 +1294,48 @@ class PageController extends Controller
         return $this->adminSection('Edit category', 'Update the category name and description', [], collect(), 'category-edit', [
             'category' => Category::query()->findOrFail($id),
         ]);
+    }
+
+    public function storeCategory(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', 'unique:categories'],
+            'description' => ['nullable', 'string'],
+            'order' => ['nullable', 'integer'],
+        ]);
+
+        Category::create([
+            ...$validated,
+            'order' => $validated['order'] ?? 0,
+            'is_active' => true,
+        ]);
+
+        return redirect()->route('admin.categories')->with('success', 'Category created successfully.');
+    }
+
+    public function updateCategory(Request $request, int $id)
+    {
+        $category = Category::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', 'unique:categories,slug,'.$category->id],
+            'description' => ['nullable', 'string'],
+            'order' => ['nullable', 'integer'],
+        ]);
+
+        $category->update($validated);
+
+        return redirect()->route('admin.categories')->with('success', 'Category updated.');
+    }
+
+    public function deleteCategory(int $id)
+    {
+        $category = Category::findOrFail($id);
+        $category->delete();
+
+        return redirect()->route('admin.categories')->with('success', 'Category deleted.');
     }
 
     public function adminGallery(Request $request)
@@ -1030,6 +1375,54 @@ class PageController extends Controller
         ]);
     }
 
+    public function storeGallery(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', 'unique:news'],
+            'media' => ['nullable', 'file', 'max:20480'],
+            'image_url' => ['nullable', 'string', 'max:2048', 'url'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'status' => ['nullable', 'in:draft,published,pending'],
+        ]);
+
+        $file = $request->file('media');
+        $mediaUrl = $validated['image_url'] ?? null;
+
+        if (! $file && ! $mediaUrl) {
+            return back()->withErrors(['media' => 'Choose a file to upload or paste a media URL.'])->withInput();
+        }
+
+        if ($file) {
+            $path = $file->store('media', 'public');
+            $mediaUrl = '/storage/'.$path;
+            $mediaType = $this->mediaTypeFromMime($file->getMimeType());
+        } else {
+            $mediaType = $this->mediaTypeFromUrl($mediaUrl);
+        }
+
+        unset($validated['media']);
+
+        News::create([
+            ...$validated,
+            'image_url' => $mediaUrl,
+            'media_type' => $mediaType,
+            'status' => $validated['status'] ?? 'published',
+            'views' => 0,
+            'author' => Auth::user()?->name ?? 'Admin',
+        ]);
+
+        return redirect()->route('admin.gallery')->with('success', 'Media uploaded to gallery.');
+    }
+
+    public function deleteGallery(int $id)
+    {
+        $photo = News::findOrFail($id);
+        $photo->delete();
+
+        return redirect()->route('admin.gallery')->with('success', 'Media deleted from gallery.');
+    }
+
     public function adminAdvertisements(Request $request)
     {
         $search = trim((string) $request->query('search', ''));
@@ -1055,7 +1448,7 @@ class PageController extends Controller
             ->through(fn (Advertisement $advertisement): array => [
                 'id' => $advertisement->id,
                 'title' => $advertisement->title,
-                'position' => Advertisement::POSITIONS[$advertisement->position],
+                'position' => Advertisement::POSITIONS[$advertisement->position] ?? $advertisement->position,
                 'active' => $advertisement->active,
                 'starts_at' => $advertisement->starts_at?->format('Y-m-d') ?? 'Immediately',
                 'ends_at' => $advertisement->ends_at?->format('Y-m-d') ?? 'No end date',
@@ -1063,7 +1456,7 @@ class PageController extends Controller
                 'click_url' => $advertisement->click_url,
             ]);
 
-        return $this->adminSection('Advertisement', 'Promote campaigns, featured stories, and sponsor placements across the newsroom.', [], $items, 'advertisements', [
+        return $this->adminSection('Advertisement', 'Promote campaigns, featured stories, and sponsor placements.', [], $items, 'advertisements', [
             'filters' => ['search' => $search],
             'activeFilters' => $search !== '',
             'perPage' => $perPage,
@@ -1092,12 +1485,8 @@ class PageController extends Controller
             'banner_path' => $bannerPath,
             'click_url' => $validated['click_url'] ?? null,
             'active' => $request->boolean('active'),
-            'starts_at' => isset($validated['starts_at'])
-                ? Carbon::parse($validated['starts_at'])->toDateTimeString()
-                : null,
-            'ends_at' => isset($validated['ends_at'])
-                ? Carbon::parse($validated['ends_at'])->toDateTimeString()
-                : null,
+            'starts_at' => isset($validated['starts_at']) ? Carbon::parse($validated['starts_at'])->toDateTimeString() : null,
+            'ends_at' => isset($validated['ends_at']) ? Carbon::parse($validated['ends_at'])->toDateTimeString() : null,
         ]);
 
         if (($validated['save_behavior'] ?? 'create') === 'another') {
@@ -1132,12 +1521,8 @@ class PageController extends Controller
             'banner_path' => $validated['banner_path'] ?? $advertisement->banner_path,
             'click_url' => $validated['click_url'] ?? null,
             'active' => $request->boolean('active'),
-            'starts_at' => isset($validated['starts_at'])
-                ? Carbon::parse($validated['starts_at'])->toDateTimeString()
-                : null,
-            'ends_at' => isset($validated['ends_at'])
-                ? Carbon::parse($validated['ends_at'])->toDateTimeString()
-                : null,
+            'starts_at' => isset($validated['starts_at']) ? Carbon::parse($validated['starts_at'])->toDateTimeString() : null,
+            'ends_at' => isset($validated['ends_at']) ? Carbon::parse($validated['ends_at'])->toDateTimeString() : null,
         ]);
 
         return redirect()->route('admin.advertisements')->with('success', 'Advertisement updated.');
@@ -1164,7 +1549,6 @@ class PageController extends Controller
     public function adminUsers(Request $request)
     {
         $perPage = (int) $request->input('per_page', 10);
-
         if (! in_array($perPage, [10, 25, 50, 100], true)) {
             $perPage = 10;
         }
@@ -1172,12 +1556,62 @@ class PageController extends Controller
         $users = User::query()->latest()->paginate($perPage)->withQueryString();
 
         return $this->adminSection('Users', 'Registered accounts, roles, and access records', [
-            ['label' => 'Total users', 'value' => (string) User::query()->count(), 'meta' => '+9% this month'],
-            ['label' => 'Admins', 'value' => (string) User::query()->where('role', 'admin')->count(), 'meta' => '2 active today'],
-            ['label' => 'Editors', 'value' => (string) User::query()->whereIn('role', ['editor', 'reporter'])->count(), 'meta' => '7 online now'],
+            ['label' => 'Total users', 'value' => (string) User::query()->count(), 'meta' => 'all accounts'],
+            ['label' => 'Admins', 'value' => (string) User::query()->where('role', 'admin')->count(), 'meta' => 'full permissions'],
+            ['label' => 'Staff / Editors', 'value' => (string) User::query()->whereIn('role', ['editor', 'reporter'])->count(), 'meta' => 'newsroom team'],
         ], $users, 'users', [
             'tableColumns' => ['Name', 'Email', 'Role', 'Registered', 'Last login'],
         ]);
+    }
+
+    public function adminComments(Request $request)
+    {
+        $perPage = (int) $request->input('per_page', 15);
+        $comments = ArticleComment::query()->latest()->paginate($perPage)->withQueryString();
+
+        return $this->adminSection('Reader Comments', 'Review and moderate reader discussions and comments', [
+            ['label' => 'Total comments', 'value' => (string) ArticleComment::query()->count(), 'meta' => 'all reader feedback'],
+            ['label' => 'Approved', 'value' => (string) ArticleComment::query()->where('is_approved', true)->count(), 'meta' => 'live on articles'],
+        ], $comments, 'comments', [
+            'tableColumns' => ['Article', 'Reader', 'Comment', 'Status', 'Date', 'Actions'],
+        ]);
+    }
+
+    public function toggleCommentApproval(int $id)
+    {
+        $comment = ArticleComment::findOrFail($id);
+        $comment->update(['is_approved' => ! $comment->is_approved]);
+
+        return back()->with('success', $comment->is_approved ? 'Comment approved.' : 'Comment unapproved.');
+    }
+
+    public function deleteComment(int $id)
+    {
+        $comment = ArticleComment::findOrFail($id);
+        $comment->delete();
+
+        return back()->with('success', 'Comment deleted.');
+    }
+
+    public function adminSubscribers(Request $request)
+    {
+        $perPage = (int) $request->input('per_page', 15);
+        $subscribers = NewsletterSubscriber::query()->latest()->paginate($perPage)->withQueryString();
+
+        return $this->adminSection('Newsletter Subscribers', 'Audience email subscriptions and newsletter reader records', [
+            ['label' => 'Total subscribers', 'value' => (string) NewsletterSubscriber::query()->count(), 'meta' => 'subscribed emails'],
+            ['label' => 'Active', 'value' => (string) NewsletterSubscriber::query()->where('is_active', true)->count(), 'meta' => 'active status'],
+        ], $subscribers, 'subscribers', [
+            'tableColumns' => ['Email', 'Subscribed date', 'Status', 'Actions'],
+        ]);
+    }
+
+    public function deleteSubscriber(int $id)
+    {
+        $sub = NewsletterSubscriber::findOrFail($id);
+        $sub->delete();
+
+        return back()->with('success', 'Subscriber removed.');
     }
 
     public function adminReports(Request $request)
@@ -1190,6 +1624,7 @@ class PageController extends Controller
             ->groupBy('month_key')
             ->get()
             ->keyBy('month_key');
+
         $monthlyReports = collect(range(0, 11))->map(function (int $offset) use ($from, $monthlyRows): array {
             $month = $from->copy()->addMonths($offset);
             $row = $monthlyRows->get($month->format('Y-m'));
@@ -1203,33 +1638,38 @@ class PageController extends Controller
                 'views' => (int) ($row?->total_views ?? 0),
             ];
         })->all();
+
         $topStories = News::query()
             ->with('category')
             ->where('status', 'published')
             ->orderByDesc('views')
-            ->orderByDesc('created_at')
             ->take(8)
             ->get();
+
         $topCategories = Category::query()
             ->withCount(['news as published_articles' => fn ($query) => $query->where('status', 'published')])
             ->withSum(['news as published_story_views' => fn ($query) => $query->where('status', 'published')], 'views')
             ->orderByDesc('published_story_views')
             ->take(5)
             ->get();
+
         $totalViews = (int) News::query()->sum('views');
         $publishedCount = News::query()->where('status', 'published')->count();
+
         $reportSections = [
             ['label' => 'Total story views', 'value' => number_format($totalViews), 'meta' => 'all-time article view count'],
             ['label' => 'Published articles', 'value' => number_format($publishedCount), 'meta' => 'currently published'],
             ['label' => 'Registered users', 'value' => number_format(User::query()->count()), 'meta' => 'all account roles'],
             ['label' => 'Categories', 'value' => number_format(Category::query()->count()), 'meta' => 'editorial sections'],
         ];
+
         $businessGrowth = [
             ['label' => 'All articles', 'value' => number_format(News::query()->count()), 'meta' => 'stored in newsroom'],
             ['label' => 'Draft articles', 'value' => number_format(News::query()->where('status', 'draft')->count()), 'meta' => 'not yet published'],
             ['label' => 'Views on new stories', 'value' => number_format((int) News::query()->where('status', 'published')->whereBetween('created_at', [$now->copy()->startOfMonth(), $now])->sum('views')), 'meta' => 'for stories published this month'],
             ['label' => 'New accounts this month', 'value' => number_format(User::query()->whereBetween('created_at', [$now->copy()->startOfMonth(), $now])->count()), 'meta' => 'created this month'],
         ];
+
         $items = $this->paginateArray($monthlyReports, $this->resolveAdminPerPage($request, 4));
 
         return $this->adminSection('Reports', 'Analytics, engagement, and summaries', $reportSections, $items, 'reports', [
@@ -1250,6 +1690,59 @@ class PageController extends Controller
         return $this->adminSection('Change password', 'Protect your administrator account with a new password', [], collect(), 'password', [
             'lastPasswordChanged' => $user?->password_changed_at?->format('Y-m-d H:i') ?? 'Never',
         ]);
+    }
+
+    public function adminGeneralSettings()
+    {
+        abort_unless(Auth::user()?->isAdmin(), 403);
+
+        return $this->adminSection('Website Settings', 'Manage organization branding, name, slogan, contact details, and social links', [], collect(), 'general-settings', [
+            'siteName' => SiteSetting::siteName(),
+            'siteNameEn' => SiteSetting::siteNameEn(),
+            'siteSlogan' => SiteSetting::siteSlogan(),
+            'contactEmail' => SiteSetting::contactEmail(),
+            'contactPhone' => SiteSetting::contactPhone(),
+            'contactAddress' => SiteSetting::contactAddress(),
+            'facebookUrl' => SiteSetting::facebookUrl(),
+            'twitterUrl' => SiteSetting::twitterUrl(),
+            'youtubeUrl' => SiteSetting::youtubeUrl(),
+            'breakingTickerEnabled' => SiteSetting::breakingTickerEnabled(),
+            'homepageBikramSambatDateEnabled' => SiteSetting::homepageBikramSambatDateEnabled(),
+            'footerAbout' => SiteSetting::get(SiteSetting::FOOTER_ABOUT, ''),
+        ]);
+    }
+
+    public function updateAdminGeneralSettings(Request $request)
+    {
+        abort_unless(Auth::user()?->isAdmin(), 403);
+
+        $validated = $request->validate([
+            'site_name' => ['required', 'string', 'max:255'],
+            'site_name_en' => ['nullable', 'string', 'max:255'],
+            'site_slogan' => ['nullable', 'string', 'max:255'],
+            'contact_email' => ['nullable', 'email', 'max:255'],
+            'contact_phone' => ['nullable', 'string', 'max:255'],
+            'contact_address' => ['nullable', 'string', 'max:255'],
+            'facebook_url' => ['nullable', 'url', 'max:255'],
+            'twitter_url' => ['nullable', 'url', 'max:255'],
+            'youtube_url' => ['nullable', 'url', 'max:255'],
+            'breaking_ticker_enabled' => ['sometimes', 'boolean'],
+            'footer_about' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        SiteSetting::set(SiteSetting::SITE_NAME, $validated['site_name']);
+        SiteSetting::set(SiteSetting::SITE_NAME_EN, $validated['site_name_en'] ?? '');
+        SiteSetting::set(SiteSetting::SITE_SLOGAN, $validated['site_slogan'] ?? '');
+        SiteSetting::set(SiteSetting::CONTACT_EMAIL, $validated['contact_email'] ?? '');
+        SiteSetting::set(SiteSetting::CONTACT_PHONE, $validated['contact_phone'] ?? '');
+        SiteSetting::set(SiteSetting::CONTACT_ADDRESS, $validated['contact_address'] ?? '');
+        SiteSetting::set(SiteSetting::FACEBOOK_URL, $validated['facebook_url'] ?? '');
+        SiteSetting::set(SiteSetting::TWITTER_URL, $validated['twitter_url'] ?? '');
+        SiteSetting::set(SiteSetting::YOUTUBE_URL, $validated['youtube_url'] ?? '');
+        SiteSetting::set(SiteSetting::BREAKING_TICKER_ENABLED, ($validated['breaking_ticker_enabled'] ?? false) ? '1' : '0');
+        SiteSetting::set(SiteSetting::FOOTER_ABOUT, $validated['footer_about'] ?? '');
+
+        return redirect()->route('admin.settings.general')->with('success', 'Website settings updated successfully.');
     }
 
     public function adminHomepageHeader()
@@ -1276,204 +1769,6 @@ class PageController extends Controller
         ], $items, 'admins', [
             'tableColumns' => ['Account', 'Role', 'Created', 'Last login'],
         ]);
-    }
-
-    public function storeArticle(Request $request)
-    {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:news'],
-            'excerpt' => ['nullable', 'string'],
-            'content' => ['nullable', 'string'],
-            'category_id' => ['nullable', 'exists:categories,id'],
-            'status' => ['required', 'in:draft,published,pending'],
-            'image_url' => ['nullable', 'url'],
-            'author' => ['nullable', 'string', 'max:255'],
-            'featured' => ['nullable', 'boolean'],
-        ]);
-
-        News::create([
-            ...$validated,
-            'featured' => $request->boolean('featured'),
-            'views' => 0,
-        ]);
-
-        return redirect()->route('admin.articles')->with('success', 'Article created successfully.');
-    }
-
-    public function updateArticle(Request $request, int $id)
-    {
-        $article = News::findOrFail($id);
-
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:news,slug,'.$article->id],
-            'excerpt' => ['nullable', 'string'],
-            'content' => ['nullable', 'string'],
-            'category_id' => ['nullable', 'exists:categories,id'],
-            'status' => ['required', 'in:draft,published,pending'],
-            'image_url' => ['nullable', 'url'],
-            'author' => ['nullable', 'string', 'max:255'],
-        ]);
-
-        $article->update([
-            ...$validated,
-            'featured' => $request->boolean('featured'),
-        ]);
-
-        return redirect()->back()->with('success', 'Article updated successfully.');
-    }
-
-    public function toggleArticleStatus(int $id)
-    {
-        $article = News::findOrFail($id);
-
-        $article->update([
-            'status' => $article->status === 'published' ? 'draft' : 'published',
-        ]);
-
-        return redirect()->back()->with('success', 'Article marked as '.$article->status.'.');
-    }
-
-    public function toggleArticleFeatured(int $id)
-    {
-        $article = News::findOrFail($id);
-
-        $article->update(['featured' => ! $article->featured]);
-
-        return redirect()->back()->with('success', $article->featured ? 'Article featured on homepage.' : 'Article removed from featured.');
-    }
-
-    public function storeCategory(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:categories'],
-            'description' => ['nullable', 'string'],
-        ]);
-
-        Category::create($validated);
-
-        return redirect()->route('admin.categories')->with('success', 'Category created successfully.');
-    }
-
-    public function deleteArticle(int $id)
-    {
-        $article = News::findOrFail($id);
-        $article->delete();
-
-        return redirect()->route('admin.articles')->with('success', 'Article deleted.');
-    }
-
-    public function updateCategory(Request $request, int $id)
-    {
-        $category = Category::findOrFail($id);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:categories,slug,'.$category->id],
-            'description' => ['nullable', 'string'],
-        ]);
-
-        $category->update($validated);
-
-        return redirect()->route('admin.categories')->with('success', 'Category updated.');
-    }
-
-    public function deleteCategory(int $id)
-    {
-        $category = Category::findOrFail($id);
-        $category->delete();
-
-        return redirect()->route('admin.categories')->with('success', 'Category deleted.');
-    }
-
-    public function storeGallery(Request $request)
-    {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:news'],
-            'media' => ['nullable', 'file', 'max:20480'],
-            'image_url' => ['nullable', 'string', 'max:2048', 'url'],
-            'category_id' => ['nullable', 'exists:categories,id'],
-            'status' => ['nullable', 'in:draft,published,pending'],
-        ], [
-            'image_url.url' => 'The media URL must be a valid URL.',
-            'media.file' => 'The upload must be an image, video, audio, or document file.',
-            'media.max' => 'Uploaded media may not be greater than 20 MB.',
-        ]);
-
-        $file = $request->file('media');
-        $mediaUrl = $validated['image_url'] ?? null;
-
-        if (! $file && ! $mediaUrl) {
-            return back()->withErrors([
-                'media' => 'Choose a file to upload or paste a media URL.',
-            ])->withInput();
-        }
-
-        if ($file) {
-            $path = $file->store('media', 'public');
-
-            // Store a host-independent path so uploads resolve on any host, port, or tunnel.
-            $mediaUrl = '/storage/'.$path;
-            $mediaType = $this->mediaTypeFromMime($file->getMimeType());
-        } else {
-            $mediaType = $this->mediaTypeFromUrl($mediaUrl);
-        }
-
-        unset($validated['media']);
-
-        News::create([
-            ...$validated,
-            'image_url' => $mediaUrl,
-            'media_type' => $mediaType,
-            'status' => $validated['status'] ?? 'published',
-            'views' => 0,
-            'author' => Auth::user()?->name ?? 'Admin',
-        ]);
-
-        return redirect()->route('admin.gallery')->with('success', 'Media uploaded to gallery.');
-    }
-
-    public function deleteGallery(int $id)
-    {
-        $photo = News::findOrFail($id);
-        $photo->delete();
-
-        return redirect()->route('admin.gallery')->with('success', 'Media deleted from gallery.');
-    }
-
-    /**
-     * Resolve a stored media type from the uploaded file's MIME type.
-     */
-    private function mediaTypeFromMime(?string $mimeType): string
-    {
-        $prefix = strtolower(substr((string) $mimeType, 0, 6));
-
-        return match ($prefix) {
-            'image/' => 'image',
-            'video/' => 'video',
-            'audio/' => 'audio',
-            default => 'document',
-        };
-    }
-
-    /**
-     * Resolve a media type from a remote URL. Extension-less CDN links are
-     * overwhelmingly images, so that is the fallback rather than "document".
-     */
-    private function mediaTypeFromUrl(?string $url): string
-    {
-        $extension = strtolower(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
-
-        foreach (self::MEDIA_EXTENSIONS as $type => $extensions) {
-            if (in_array($extension, $extensions, true)) {
-                return $type;
-            }
-        }
-
-        return 'image';
     }
 
     public function storeAdmin(Request $request)
@@ -1531,12 +1826,31 @@ class PageController extends Controller
         return redirect()->route('admin.settings.homepage-header')->with('success', 'Homepage header settings updated.');
     }
 
-    /**
-     * Paginate a plain array of rows so array-backed pages support ?page= links.
-     *
-     * @param  array<int, array<string, mixed>>  $rows
-     * @return LengthAwarePaginator<int, array<string, mixed>>
-     */
+    private function mediaTypeFromMime(?string $mimeType): string
+    {
+        $prefix = strtolower(substr((string) $mimeType, 0, 6));
+
+        return match ($prefix) {
+            'image/' => 'image',
+            'video/' => 'video',
+            'audio/' => 'audio',
+            default => 'document',
+        };
+    }
+
+    private function mediaTypeFromUrl(?string $url): string
+    {
+        $extension = strtolower(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
+
+        foreach (self::MEDIA_EXTENSIONS as $type => $extensions) {
+            if (in_array($extension, $extensions, true)) {
+                return $type;
+            }
+        }
+
+        return 'image';
+    }
+
     private function paginateArray(array $rows, int $perPage): LengthAwarePaginator
     {
         $page = LengthAwarePaginator::resolveCurrentPage();
@@ -1593,6 +1907,18 @@ class PageController extends Controller
             'maxCategoryViews' => $meta['maxCategoryViews'] ?? 1,
             'homepageBikramSambatDateEnabled' => $meta['homepageBikramSambatDateEnabled'] ?? true,
             'cards' => $items,
+            // Extra settings variables
+            'siteName' => $meta['siteName'] ?? SiteSetting::siteName(),
+            'siteNameEn' => $meta['siteNameEn'] ?? SiteSetting::siteNameEn(),
+            'siteSlogan' => $meta['siteSlogan'] ?? SiteSetting::siteSlogan(),
+            'contactEmail' => $meta['contactEmail'] ?? SiteSetting::contactEmail(),
+            'contactPhone' => $meta['contactPhone'] ?? SiteSetting::contactPhone(),
+            'contactAddress' => $meta['contactAddress'] ?? SiteSetting::contactAddress(),
+            'facebookUrl' => $meta['facebookUrl'] ?? SiteSetting::facebookUrl(),
+            'twitterUrl' => $meta['twitterUrl'] ?? SiteSetting::twitterUrl(),
+            'youtubeUrl' => $meta['youtubeUrl'] ?? SiteSetting::youtubeUrl(),
+            'breakingTickerEnabled' => $meta['breakingTickerEnabled'] ?? SiteSetting::breakingTickerEnabled(),
+            'footerAbout' => $meta['footerAbout'] ?? '',
         ]);
     }
 }

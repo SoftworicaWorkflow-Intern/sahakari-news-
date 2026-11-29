@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class News extends Model
 {
@@ -11,28 +12,41 @@ class News extends Model
 
     protected $fillable = [
         'title',
+        'title_en',
         'slug',
         'excerpt',
+        'excerpt_en',
         'content',
         'category_id',
         'status',
         'image_url',
         'media_type',
         'author',
+        'reporter',
+        'tags',
         'views',
         'featured',
+        'is_breaking',
+        'seo_title',
+        'seo_description',
     ];
 
     protected function casts(): array
     {
         return [
             'featured' => 'boolean',
+            'is_breaking' => 'boolean',
         ];
     }
 
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(ArticleComment::class, 'article_slug', 'slug');
     }
 
     /**

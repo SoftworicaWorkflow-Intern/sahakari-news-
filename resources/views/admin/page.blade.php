@@ -195,11 +195,18 @@
                                     <textarea id="article-content" class="form-input" name="content" rows="6">{{ old('content', $article->content) }}</textarea>
                                 </div>
                             </div>
-                            <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
-                                <input type="hidden" name="featured" value="0">
-                                <input type="checkbox" name="featured" value="1" @checked(old('featured', $article->featured)) class="h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600">
-                                Feature on homepage
-                            </label>
+                            <div class="flex items-center gap-6">
+                                <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                                    <input type="hidden" name="featured" value="0">
+                                    <input type="checkbox" name="featured" value="1" @checked(old('featured', $article->featured)) class="h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600">
+                                    Feature on homepage (मुख्य समाचार)
+                                </label>
+                                <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                                    <input type="hidden" name="is_breaking" value="0">
+                                    <input type="checkbox" name="is_breaking" value="1" @checked(old('is_breaking', $article->is_breaking)) class="h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500">
+                                    Breaking news (ताजा खबर)
+                                </label>
+                            </div>
                             <div class="flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-5">
                                 <a href="{{ route('admin.articles') }}" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Cancel</a>
                                 <button type="submit" class="rounded-xl bg-[#173b27] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#214d35]">Save article</button>
@@ -941,6 +948,188 @@
                             <button type="submit" class="rounded-xl bg-[#173b27] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#214d35]">Save settings</button>
                         </form>
                     </section>
+                @elseif ($pageType === 'general-settings')
+                    <section class="mt-6 max-w-4xl rounded-[20px] bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.04)] sm:p-7">
+                        <div class="mb-6 border-b border-slate-100 pb-4">
+                            <h2 class="text-lg font-bold text-[#1b2433]">Website Identity and General Settings</h2>
+                            <p class="mt-1 text-sm text-[#51657c]">Configure generic portal branding, contact details, and homepage options without hardcoding.</p>
+                        </div>
+
+                        <form method="POST" action="{{ route('admin.settings.general.update') }}" class="space-y-5">
+                            @csrf
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label class="text-sm font-medium text-slate-700">Website Name (नेपाली नाम) *</label>
+                                    <input class="form-input mt-1" type="text" name="site_name" value="{{ old('site_name', $siteName) }}" required>
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-slate-700">English Name (Optional)</label>
+                                    <input class="form-input mt-1" type="text" name="site_name_en" value="{{ old('site_name_en', $siteNameEn) }}">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="text-sm font-medium text-slate-700">Portal Slogan / Tagline</label>
+                                <input class="form-input mt-1" type="text" name="site_slogan" value="{{ old('site_slogan', $siteSlogan) }}">
+                            </div>
+
+                            <div class="grid gap-4 sm:grid-cols-3">
+                                <div>
+                                    <label class="text-sm font-medium text-slate-700">Contact Email</label>
+                                    <input class="form-input mt-1" type="email" name="contact_email" value="{{ old('contact_email', $contactEmail) }}">
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-slate-700">Contact Phone</label>
+                                    <input class="form-input mt-1" type="text" name="contact_phone" value="{{ old('contact_phone', $contactPhone) }}">
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-slate-700">Office Address</label>
+                                    <input class="form-input mt-1" type="text" name="contact_address" value="{{ old('contact_address', $contactAddress) }}">
+                                </div>
+                            </div>
+
+                            <div class="grid gap-4 sm:grid-cols-3">
+                                <div>
+                                    <label class="text-sm font-medium text-slate-700">Facebook Page URL</label>
+                                    <input class="form-input mt-1" type="url" name="facebook_url" value="{{ old('facebook_url', $facebookUrl) }}">
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-slate-700">Twitter / X URL</label>
+                                    <input class="form-input mt-1" type="url" name="twitter_url" value="{{ old('twitter_url', $twitterUrl) }}">
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-slate-700">YouTube URL</label>
+                                    <input class="form-input mt-1" type="url" name="youtube_url" value="{{ old('youtube_url', $youtubeUrl) }}">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="text-sm font-medium text-slate-700">Footer About Summary</label>
+                                <textarea class="form-input mt-1" name="footer_about" rows="3">{{ old('footer_about', $footerAbout) }}</textarea>
+                            </div>
+
+                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                                <input type="checkbox" name="breaking_ticker_enabled" value="1" @checked($breakingTickerEnabled) class="mt-1 h-4 w-4 rounded border-slate-300 text-[#0d5c3a] focus:ring-[#0d5c3a]">
+                                <span>
+                                    <span class="block text-sm font-semibold text-slate-900">Enable Breaking News Ticker</span>
+                                    <span class="mt-0.5 block text-xs text-slate-500">When enabled, the animated breaking news ticker bar is shown below the navigation on public pages.</span>
+                                </span>
+                            </label>
+
+                            <button type="submit" class="rounded-xl bg-[#0d5c3a] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#166534]">
+                                Save Website Settings
+                            </button>
+                        </form>
+                    </section>
+                @elseif ($pageType === 'comments')
+                    <div class="mt-6 rounded-[20px] bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.04)] sm:p-7">
+                        <div class="mb-6 border-b border-slate-100 pb-4">
+                            <h2 class="text-lg font-bold text-[#1b2433]">Reader Discussions & Comments</h2>
+                            <p class="mt-1 text-sm text-[#51657c]">Approve, review, or delete reader comments submitted on news articles.</p>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                    <tr>
+                                        <th class="px-4 py-3">Article Slug</th>
+                                        <th class="px-4 py-3">Reader</th>
+                                        <th class="px-4 py-3">Comment</th>
+                                        <th class="px-4 py-3">Status</th>
+                                        <th class="px-4 py-3">Date</th>
+                                        <th class="px-4 py-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    @forelse ($items as $c)
+                                        <tr>
+                                            <td class="px-4 py-3 font-semibold text-slate-700">
+                                                <a href="{{ route('news.show', $c->article_slug) }}" target="_blank" class="hover:text-emerald-700 underline">
+                                                    {{ Str::limit($c->article_slug, 25) }}
+                                                </a>
+                                            </td>
+                                            <td class="px-4 py-3">
+                                                <div class="font-bold text-slate-800">{{ $c->name }}</div>
+                                                <div class="text-xs text-slate-400">{{ $c->email ?? 'No email' }}</div>
+                                            </td>
+                                            <td class="px-4 py-3 max-w-xs text-xs text-slate-600 line-clamp-2">
+                                                {{ $c->body }}
+                                            </td>
+                                            <td class="px-4 py-3">
+                                                <span class="rounded-full px-2.5 py-0.5 text-xs font-bold {{ $c->is_approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                                                    {{ $c->is_approved ? 'Approved' : 'Pending' }}
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-xs text-slate-500">
+                                                {{ $c->created_at?->format('M d, Y') }}
+                                            </td>
+                                            <td class="px-4 py-3 text-right space-x-2">
+                                                <form method="POST" action="{{ route('admin.comments.approval', $c->id) }}" class="inline">
+                                                    @csrf
+                                                    <button type="submit" class="text-xs font-bold text-emerald-600 hover:underline">
+                                                        {{ $c->is_approved ? 'Unapprove' : 'Approve' }}
+                                                    </button>
+                                                </form>
+                                                <form method="POST" action="{{ route('admin.comments.delete', $c->id) }}" class="inline" onsubmit="return confirm('Are you sure you want to delete this comment?');">
+                                                    @csrf
+                                                    <button type="submit" class="text-xs font-bold text-red-600 hover:underline">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="6" class="px-4 py-8 text-center text-sm text-slate-500">No reader comments found.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                        @include('admin.partials.pagination', ['paginator' => $items, 'ariaLabel' => 'Comments pagination'])
+                    </div>
+                @elseif ($pageType === 'subscribers')
+                    <div class="mt-6 rounded-[20px] bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.04)] sm:p-7">
+                        <div class="mb-6 border-b border-slate-100 pb-4">
+                            <h2 class="text-lg font-bold text-[#1b2433]">Newsletter Subscribers</h2>
+                            <p class="mt-1 text-sm text-[#51657c]">Readers subscribed to cooperative news bulletins and email newsletters.</p>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                    <tr>
+                                        <th class="px-4 py-3">Subscriber Email</th>
+                                        <th class="px-4 py-3">Subscribed Date</th>
+                                        <th class="px-4 py-3">Status</th>
+                                        <th class="px-4 py-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    @forelse ($items as $sub)
+                                        <tr>
+                                            <td class="px-4 py-3 font-semibold text-slate-800">{{ $sub->email }}</td>
+                                            <td class="px-4 py-3 text-xs text-slate-500">{{ $sub->created_at?->format('M d, Y h:i A') }}</td>
+                                            <td class="px-4 py-3">
+                                                <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">Active</span>
+                                            </td>
+                                            <td class="px-4 py-3 text-right">
+                                                <form method="POST" action="{{ route('admin.subscribers.delete', $sub->id) }}" onsubmit="return confirm('Remove subscriber?');">
+                                                    @csrf
+                                                    <button type="submit" class="text-xs font-bold text-red-600 hover:underline">Remove</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="4" class="px-4 py-8 text-center text-sm text-slate-500">No newsletter subscribers yet.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                        @include('admin.partials.pagination', ['paginator' => $items, 'ariaLabel' => 'Subscribers pagination'])
+                    </div>
                 @elseif ($pageType === 'password')
                     <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]">
                         <section class="rounded-[20px] bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.04)] sm:p-7">

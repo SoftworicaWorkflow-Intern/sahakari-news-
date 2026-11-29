@@ -11,7 +11,18 @@ class Category extends Model
         'name',
         'slug',
         'description',
+        'order',
+        'is_active',
+        'image_url',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+            'order' => 'integer',
+        ];
+    }
 
     public function news(): HasMany
     {

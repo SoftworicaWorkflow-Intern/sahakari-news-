@@ -126,11 +126,18 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-            <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
-                <input type="hidden" name="featured" value="0">
-                <input type="checkbox" name="featured" value="1" class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                Featured article (show on homepage)
-            </label>
+            <div class="flex items-center gap-6">
+                <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                    <input type="hidden" name="featured" value="0">
+                    <input type="checkbox" name="featured" value="1" class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                    Featured article (मुख्य समाचार)
+                </label>
+                <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                    <input type="hidden" name="is_breaking" value="0">
+                    <input type="checkbox" name="is_breaking" value="1" class="h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-500">
+                    Breaking news (ताजा खबर)
+                </label>
+            </div>
             <button type="submit" class="rounded-xl bg-[#173b27] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#214d35]">Save article</button>
         </div>
     </form>

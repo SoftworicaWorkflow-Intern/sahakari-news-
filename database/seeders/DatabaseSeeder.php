@@ -25,6 +25,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $this->call(NepaliSampleArticlesSeeder::class);
+        $this->call(SahakariSampleSeeder::class);
     }
 }

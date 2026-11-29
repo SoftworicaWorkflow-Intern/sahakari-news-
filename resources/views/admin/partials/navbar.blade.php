@@ -36,7 +36,7 @@
                 <div id="websiteDropdown" class="hidden absolute left-0 mt-2.5 w-64 origin-top-left rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-xl shadow-slate-900/10 ring-1 ring-black/5 z-50 transition-all duration-200 animate-in fade-in zoom-in-95">
                     <div class="px-3 py-2 border-b border-[#E5E7EB]">
                         <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#1E4FA3]">News Portal</p>
-                        <p class="text-xs font-semibold text-[#1F2937] mt-0.5">Ban ko khabar (वनको खबर)</p>
+                        <p class="text-xs font-semibold text-[#1F2937] mt-0.5">{{ $siteName ?? 'सहकारी खबर' }}</p>
                     </div>
                     
                     <div class="py-1.5 space-y-1">
@@ -242,7 +242,7 @@
         <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3 lg:ml-0">
             {{-- 5. Company / Newsroom Logo (Circular Logo Container) --}}
             <a href="{{ route('admin.dashboard') }}" 
-               title="Ban ko khabar Newsroom"
+               title="{{ $siteName ?? 'सहकारी खबर' }} Newsroom"
                class="group relative flex h-12 w-12 items-center justify-center rounded-full border border-[#E5E7EB] bg-white shadow-sm transition-all duration-300 hover:scale-105 hover:border-[#1E4FA3]/50 hover:shadow-md">
                 <img src="{{ asset('image/fev icon.png') }}" 
                      alt="Ban ko khabar logo" 

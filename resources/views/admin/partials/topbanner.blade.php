@@ -20,7 +20,7 @@
         <span class="h-4 w-px bg-slate-200"></span>
 
         {{-- Portal name --}}
-        <span class="hidden text-[12px] font-bold uppercase tracking-[0.2em] text-[#16A34A] sm:inline">वनको खबर</span>
+        <span class="hidden text-[12px] font-bold uppercase tracking-[0.2em] text-emerald-700 sm:inline">{{ $siteName ?? 'सहकारी खबर' }}</span>
     </div>
 
     {{-- RIGHT items --}}
