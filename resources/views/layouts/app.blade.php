@@ -53,7 +53,7 @@
             <header class="border-b border-slate-200 bg-white text-slate-900 dark:border-white/10 dark:bg-[#0b1524] dark:text-[#f8fafc]">
                 <div class="mx-auto flex max-w-7xl items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-6 lg:px-8">
                     <a href="{{ route('home') }}" class="group flex min-w-0 items-center">
-                        <img src="{{ asset('image/logo.png') }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="h-16 w-auto max-w-[320px] object-contain sm:h-20 sm:max-w-[420px] md:h-24 md:max-w-[480px]">
+                        <img src="{{ asset('image/logo.png') }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="h-16 w-auto max-w-[380px] object-contain sm:h-20 sm:max-w-[500px] md:h-24 md:max-w-[560px]">
                     </a>
 
                     <div class="ml-auto flex items-center gap-2 sm:gap-3">
