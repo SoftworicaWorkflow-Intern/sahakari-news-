@@ -3,7 +3,7 @@
         <div class="mx-auto flex max-w-7xl items-stretch">
             <div class="flex shrink-0 items-center gap-2 bg-[#dc2626] px-3 py-2 text-[11px] font-extrabold uppercase tracking-wider text-white sm:px-4">
                 <span class="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-white"></span>
-                <span>ब्रेकिङ</span>
+                <span>Breaking</span>
             </div>
 
             <div class="relative min-w-0 flex-1 overflow-hidden py-2">

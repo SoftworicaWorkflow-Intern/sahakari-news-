@@ -3,38 +3,54 @@
 @section('title', ($siteName ?? 'सहकारी खबर') . ' | ' . ($siteSlogan ?? 'नेपालको राष्ट्रिय सहकारी तथा वित्तीय समाचार पोर्टल'))
 
 @section('content')
-<div class="space-y-10 pb-16">
+<div class="space-y-8 pb-16">
+    @php
+        $heroFallbackImage = 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=1800&q=80';
+        $heroSlides = collect($heroSliderStories ?? [])->take(3)->values();
+        $heroPad = [
+            ['title' => $siteName ?? 'सहकारी खबर', 'category' => 'सहकारी समाचार', 'excerpt' => 'सहकारी, बचत तथा ऋण, र आर्थिक विकासमा आधारित तथ्यपरक नेपाली समाचार।', 'image' => $heroFallbackImage, 'slug' => null],
+            ['title' => 'सदस्य केन्द्रित सहकारी अभ्यास', 'category' => 'मुख्य समाचार', 'excerpt' => 'सुशासन, वित्तीय साक्षरता र समुदायको आर्थिक सशक्तीकरण।', 'image' => 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1800&q=80', 'slug' => null],
+            ['title' => 'सहकारीमार्फत आर्थिक विकास', 'category' => 'आर्थिक समाचार', 'excerpt' => 'बचत, ऋण र स्थानीय उद्यमलाई जोड्ने समाचार।', 'image' => 'https://images.unsplash.com/photo-1464226184884-fa280b210753?auto=format&fit=crop&w=1800&q=80', 'slug' => null],
+        ];
+        while ($heroSlides->count() < 3) {
+            $heroSlides->push($heroPad[$heroSlides->count()]);
+        }
+        $heroImages = [
+            asset('image/hero-sahakari-building.png'),
+            asset('image/hero-cooperative-finance.jpg'),
+            asset('image/hero-cooperative-savings.jpg'),
+        ];
+    @endphp
 
     {{-- SECTION A: HERO NEWS SLIDER --}}
-    <section data-hero-slider class="relative isolate overflow-hidden bg-slate-950 text-white">
-        <div data-hero-slide class="absolute inset-0 opacity-100 transition-opacity duration-700 motion-reduce:transition-none">
-            <img src="{{ $heroSliderStories[0]['image'] ?? 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1800&q=80' }}" alt="" class="h-full w-full object-cover object-center">
-        </div>
-        <div data-hero-slide aria-hidden="true" class="absolute inset-0 opacity-0 transition-opacity duration-700 motion-reduce:transition-none">
-            <img src="{{ asset('image/hero-forest-ridge.png') }}" alt="" class="h-full w-full object-cover object-center">
-        </div>
-        <div data-hero-slide aria-hidden="true" class="absolute inset-0 opacity-0 transition-opacity duration-700 motion-reduce:transition-none">
-            <img src="{{ asset('image/hero-forest-valley.png') }}" alt="" class="h-full w-full object-cover object-center">
-        </div>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#071d12]/90 via-[#0d2a1c]/75 to-[#0b1c2e]/60"></div>
-
-        <div class="relative mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 lg:px-8 lg:pb-28 lg:pt-24">
-            <div class="max-w-3xl">
-                <span class="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-emerald-200 backdrop-blur-sm">
-                    {{ $siteSlogan ?? 'नेपालको राष्ट्रिय सहकारी तथा वित्तीय समाचार पोर्टल' }}
-                </span>
-                <h1 class="mt-6 font-display text-4xl font-black leading-tight text-white sm:text-5xl lg:text-7xl">
-                    {{ $siteName ?? 'सहकारी खबर' }}
-                </h1>
-                <p class="mt-5 max-w-xl text-base leading-8 text-slate-200 sm:text-lg">
-                    सहकारी, बचत तथा ऋण, वित्तीय साक्षरता, र आर्थिक विकासमा आधारित तथ्यपरक नेपाली समाचार हाम्रो राष्ट्रिय आवाज हो।
-                </p>
-                <div class="mt-8 flex flex-wrap gap-4">
-                    <a href="#news" class="rounded-full bg-[#F4B942] px-6 py-3 text-sm font-bold text-[#0f172a] shadow-lg shadow-[#f4b942]/20 transition hover:-translate-y-0.5 hover:bg-[#efad1e]">अहिले पढ्नुहोस्</a>
-                    <a href="{{ route('about') }}" class="rounded-full border border-white/30 bg-white/5 px-6 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/10">हाम्रो बारेमा</a>
+    <section data-hero-slider class="relative isolate h-[460px] overflow-hidden bg-[#0b1f3a] text-white sm:h-[560px] lg:h-[640px]">
+        @foreach ($heroSlides as $slideIndex => $slide)
+            <div data-hero-slide @if($slideIndex > 0) aria-hidden="true" @endif class="absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none {{ $slideIndex === 0 ? 'opacity-100' : 'opacity-0' }}">
+                <img src="{{ $heroImages[$slideIndex] ?? $heroFallbackImage }}" alt="" class="h-full w-full object-cover object-center">
+                <div class="absolute inset-0 bg-gradient-to-r from-[#061424]/88 via-[#0b1f3a]/70 to-[#0b1f3a]/25"></div>
+                <div class="relative mx-auto flex h-full max-w-7xl items-center px-4 sm:px-6 lg:px-8">
+                    <div class="max-w-2xl pb-8">
+                        <span class="inline-flex items-center rounded-full bg-[#F4B942] px-3 py-1 text-[11px] font-extrabold text-[#0b1f3a]">
+                            {{ $slide['category'] ?? 'समाचार' }}
+                        </span>
+                        <h1 class="mt-3 font-display text-2xl font-extrabold leading-snug text-white sm:text-4xl lg:text-[2.6rem]">
+                            {{ $slide['title'] ?? ($siteName ?? 'सहकारी खबर') }}
+                        </h1>
+                        @if (! empty($slide['excerpt']))
+                            <p class="mt-3 line-clamp-2 max-w-xl text-sm leading-7 text-slate-200 sm:text-base">{{ \Illuminate\Support\Str::limit(strip_tags($slide['excerpt']), 140) }}</p>
+                        @endif
+                        <div class="mt-5 flex flex-wrap gap-3">
+                            @if (! empty($slide['slug']))
+                                <a href="{{ route('news.show', $slide['slug']) }}" class="rounded-full bg-[#F4B942] px-5 py-2.5 text-sm font-bold text-[#0b1f3a] shadow transition hover:bg-[#efad1e]">पूरा पढ्नुहोस्</a>
+                            @else
+                                <a href="#news" class="rounded-full bg-[#F4B942] px-5 py-2.5 text-sm font-bold text-[#0b1f3a] shadow transition hover:bg-[#efad1e]">अहिले पढ्नुहोस्</a>
+                            @endif
+                            <a href="{{ route('category.show', 'sahakari-samachar') }}" class="rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20">सहकारी समाचार</a>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
+        @endforeach
 
         <div role="group" aria-label="Hero image slides" class="absolute inset-x-0 bottom-6 z-10 flex justify-center gap-3">
             <button type="button" data-hero-slide-button aria-label="Show hero image 1" aria-pressed="true" class="h-2 w-10 rounded-full bg-[#dc2626] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b5e20]"></button>
@@ -110,15 +126,15 @@
     <section id="news" class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
         <div class="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
             @if ($featured)
-                <article class="overflow-hidden rounded-[28px] bg-white shadow-[0_18px_45px_rgba(19,41,26,0.06)] dark:bg-slate-900 border border-slate-200 dark:border-white/10">
+                <article class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-slate-900">
                     <div class="relative">
-                        <img src="{{ $featured['image'] }}" alt="{{ $featured['title'] }}" class="h-80 w-full object-cover">
+                        <img src="{{ $featured['image'] }}" alt="{{ $featured['title'] }}" class="aspect-[16/9] h-auto w-full object-cover transition duration-300 group-hover:scale-[1.02]">
                         <div class="absolute right-4 top-4 flex items-center gap-2 rounded-full bg-[#1b2b1a]/70 px-3 py-1 text-xs text-white backdrop-blur-sm">
                             <span>{{ $featured['reading_time'] }}</span>
                             <span>•</span>
                             <span>{{ number_format((int) $featured['views']) }} views</span>
                         </div>
-                        <span class="absolute left-4 top-4 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white shadow">
+                        <span class="absolute left-4 top-4 rounded-full bg-[#0d5c3a] px-3 py-1 text-xs font-bold text-white shadow">
                             {{ $featured['category'] }}
                         </span>
                     </div>
@@ -136,9 +152,9 @@
 
             <div class="flex flex-col gap-6">
                 @foreach($sideFeatures as $item)
-                    <article class="flex flex-col gap-4 rounded-[24px] bg-white p-5 shadow-[0_18px_45px_rgba(19,41,26,0.06)] dark:bg-slate-900 border border-slate-200 dark:border-white/10 sm:flex-row">
-                        <div class="relative sm:w-44 shrink-0">
-                            <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="h-36 w-full rounded-2xl object-cover sm:h-full">
+                    <article class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-slate-900 sm:flex-row">
+                        <div class="relative shrink-0 sm:w-40">
+                            <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="aspect-[16/10] h-auto w-full rounded-xl object-cover sm:aspect-auto sm:h-28">
                             <div class="absolute right-4 top-4 flex items-center gap-2 rounded-full bg-[#1b2b1a]/70 px-2.5 py-1 text-[11px] text-white backdrop-blur-sm">
                                 <span>{{ $item['reading_time'] }}</span>
                                 <span>•</span>
@@ -147,7 +163,7 @@
                         </div>
                         <div class="min-w-0 flex flex-1 flex-col justify-between">
                             <div>
-                                <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#2E7D32] dark:text-emerald-400">{{ $item['category'] }}</span>
+                                <span class="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-[#0d5c3a] dark:bg-emerald-900/40 dark:text-emerald-300">{{ $item['category'] }}</span>
                                 <h3 class="mt-2 font-display text-base font-bold leading-snug text-[#1b2b1a] dark:text-white line-clamp-2">
                                     <a href="{{ route('news.show', $item['slug']) }}" class="transition hover:text-[#2E7D32]">{{ $item['title'] }}</a>
                                 </h3>
@@ -181,15 +197,15 @@
         </div>
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @foreach($latest as $item)
-                <article class="overflow-hidden rounded-[24px] bg-white shadow-sm border border-slate-200 dark:border-white/10 dark:bg-slate-900 transition hover:shadow-md">
-                    <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="h-48 w-full object-cover">
-                    <div class="p-6">
-                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#2E7D32] dark:text-emerald-400">{{ $item['category'] }}</span>
-                        <h3 class="mt-2 font-display text-lg font-bold text-slate-900 dark:text-white">
-                            <a href="{{ route('news.show', $item['slug']) }}" class="hover:text-emerald-700">{{ $item['title'] }}</a>
+                <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-slate-900">
+                    <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.03]">
+                    <div class="flex flex-1 flex-col p-5">
+                        <span class="inline-flex w-fit rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-400/10 dark:text-amber-300">{{ $item['category'] }}</span>
+                        <h3 class="mt-2 font-display text-lg font-bold leading-snug text-slate-900 line-clamp-2 dark:text-white">
+                            <a href="{{ route('news.show', $item['slug']) }}" class="hover:text-[#0d5c3a]">{{ $item['title'] }}</a>
                         </h3>
                         <p class="mt-2 text-xs text-slate-600 dark:text-slate-300 line-clamp-2">{!! e($item['excerpt'] ?? '') !!}</p>
-                        <div class="mt-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 pt-3 dark:border-white/10">
+                        <div class="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
                             <span>{{ $item['author'] }}</span>
                             <span>{{ $item['published_at'] }}</span>
                         </div>

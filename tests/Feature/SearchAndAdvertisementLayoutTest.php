@@ -105,8 +105,9 @@ class SearchAndAdvertisementLayoutTest extends TestCase
         $response->assertSee('aria-label="Show hero image 1"', false)
             ->assertSee('aria-label="Show hero image 2"', false)
             ->assertSee('aria-label="Show hero image 3"', false)
-            ->assertSee('src="'.asset('image/hero-forest-ridge.png').'"', false)
-            ->assertSee('src="'.asset('image/hero-forest-valley.png').'"', false)
+            ->assertSee('src="'.asset('image/hero-sahakari-building.png').'"', false)
+            ->assertSee('src="'.asset('image/hero-cooperative-finance.jpg').'"', false)
+            ->assertSee('src="'.asset('image/hero-cooperative-savings.jpg').'"', false)
             ->assertSee('prefers-reduced-motion: reduce', false);
 
         $this->assertSame(3, substr_count($html, '<div data-hero-slide'));
@@ -188,7 +189,8 @@ class SearchAndAdvertisementLayoutTest extends TestCase
         $response = $this->get(route('home'));
 
         $response->assertStatus(200);
-        $response->assertSee('२०८३ असोज २२');
+        $response->assertDontSee('२०८३ असोज २२');
+        $response->assertDontSee('नेपाली मिति');
     }
 
     public function test_non_home_header_center_shows_bikram_sambat_date(): void
@@ -198,7 +200,8 @@ class SearchAndAdvertisementLayoutTest extends TestCase
         $response = $this->get(route('about'));
 
         $response->assertStatus(200);
-        $response->assertSee('२०८३ असोज २२');
+        $response->assertDontSee('२०८३ असोज २२');
+        $response->assertDontSee('नेपाली मिति');
     }
 
     public function test_disabling_homepage_date_hides_it_from_all_public_site_headers(): void
