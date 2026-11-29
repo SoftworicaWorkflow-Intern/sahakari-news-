@@ -26,24 +26,24 @@
 
         {{-- Top Notification & Info Bar --}}
         @if (! request()->routeIs('admin.*'))
-            <div class="border-b border-slate-200/80 bg-slate-900 text-xs text-slate-300">
+            <div class="border-b border-emerald-900/60 bg-gradient-to-r from-[#0d5c3a] via-[#104b32] to-[#0f2942] text-xs text-slate-200">
                 <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:px-6 lg:px-8">
                     <div class="flex items-center gap-3">
-                        <span class="text-slate-400">{{ now()->format('l, F j, Y') }}</span>
+                        <span class="text-slate-300">{{ now()->format('l, F j, Y') }}</span>
                     </div>
 
                     <div class="flex items-center gap-4">
                         {{-- Language Indicator --}}
-                        <div class="flex items-center gap-1 rounded bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-200">
-                            <span class="text-emerald-400 font-bold">नेपाली</span>
-                            <span class="text-slate-500">/</span>
-                            <span class="text-slate-400 hover:text-white cursor-pointer" title="English content available in articles">EN</span>
+                        <div class="flex items-center gap-1 rounded bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-slate-200">
+                            <span class="font-bold text-amber-300">नेपाली</span>
+                            <span class="text-slate-400">/</span>
+                            <span class="cursor-pointer text-slate-300 hover:text-white" title="English content available in articles">EN</span>
                         </div>
 
                         <div class="hidden md:flex items-center gap-3 text-slate-300 text-[11px]">
                             <span>{{ $contactPhone ?? '+९७७-०१-५९०१२३४' }}</span>
                             <span>•</span>
-                            <span>{{ $contactEmail ?? 'info@sahakarikhabar.com' }}</span>
+                            <span>{{ $contactEmail ?? 'contact@sahakarikhabar.com' }}</span>
                         </div>
                     </div>
                 </div>
@@ -51,17 +51,9 @@
 
             {{-- Compact masthead: logo, title, date, social, search --}}
             <header class="border-b border-slate-200 bg-white text-slate-900 dark:border-white/10 dark:bg-[#0b1524] dark:text-[#f8fafc]">
-                <div class="mx-auto flex max-w-7xl items-center gap-3 px-3 py-2 sm:gap-4 sm:px-6 lg:px-8">
-                    <a href="{{ route('home') }}" class="group flex min-w-0 items-center gap-2.5">
-                        <img src="{{ asset('image/logo.png') }}" alt="{{ $siteName ?? 'सहकारी खबर' }} logo" class="h-11 w-11 shrink-0 object-contain sm:h-12 sm:w-12">
-                        <div class="min-w-0">
-                            <div class="truncate text-xl font-extrabold leading-none tracking-tight text-[#0b3d2e] group-hover:text-[#145c43] dark:text-emerald-300 sm:text-2xl">
-                                {{ $siteName ?? 'सहकारी खबर' }}
-                            </div>
-                            <p class="mt-1 hidden truncate text-[11px] font-medium text-slate-500 sm:block dark:text-slate-400">
-                                {{ $siteSlogan ?? 'नेपालको राष्ट्रिय सहकारी तथा वित्तीय समाचार पोर्टल' }}
-                            </p>
-                        </div>
+                <div class="mx-auto flex max-w-7xl items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-6 lg:px-8">
+                    <a href="{{ route('home') }}" class="group flex min-w-0 items-center">
+                        <img src="{{ asset('image/logo.png') }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="h-16 w-auto max-w-[320px] object-contain sm:h-20 sm:max-w-[420px] md:h-24 md:max-w-[480px]">
                     </a>
 
                     <div class="ml-auto flex items-center gap-2 sm:gap-3">
@@ -96,7 +88,7 @@
             </header>
 
             {{-- Sticky Main Navigation Bar (Deep Green / Dark Blue Theme) --}}
-            <nav class="sticky top-0 z-40 bg-[#0b1f3a] text-white shadow-md">
+            <nav class="sticky top-0 z-40 bg-gradient-to-r from-[#0d5c3a] via-[#104b32] to-[#0f2942] text-white shadow-md">
                 <div class="mx-auto flex max-w-7xl items-center gap-3 px-2 sm:px-4 lg:px-6">
                     <div class="hidden lg:flex min-w-0 flex-1 items-stretch justify-start text-[13px] font-semibold">
                         {{-- 1. Home --}}
@@ -171,7 +163,7 @@
                 </div>
 
                 {{-- Mobile Navigation Drawer --}}
-                <div id="mobileDrawer" class="hidden max-h-[75vh] overflow-auto border-t border-white/10 bg-[#081628] px-3 py-3 lg:hidden">
+                <div id="mobileDrawer" class="hidden max-h-[75vh] overflow-auto border-t border-white/10 bg-gradient-to-b from-[#0d5c3a] to-[#0f2942] px-3 py-3 lg:hidden">
                     <div class="flex flex-col text-sm font-semibold">
                         <form action="{{ route('search') }}" method="GET" class="mb-2 flex items-center">
                             <label for="mobile-search" class="sr-only">समाचार खोज्नुहोस्</label>
@@ -213,7 +205,7 @@
 
         {{-- Professional Footer --}}
         @if (! request()->routeIs('admin.*'))
-            <footer class="border-t border-slate-200 bg-slate-900 text-slate-300 dark:border-white/10 dark:bg-[#070d14]">
+            <footer class="border-t border-emerald-900/60 bg-gradient-to-br from-[#0d5c3a] via-[#0f3a2a] to-[#0f2942] text-slate-300 dark:border-white/10">
                 <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
                     <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
                         {{-- Col 1: About & Generic Branding --}}

@@ -23,7 +23,7 @@
     @endphp
 
     {{-- SECTION A: HERO NEWS SLIDER --}}
-    <section data-hero-slider class="relative isolate h-[460px] overflow-hidden bg-[#0b1f3a] text-white sm:h-[560px] lg:h-[640px]">
+    <section data-hero-slider class="relative isolate overflow-hidden bg-[#0b1f3a] text-white" style="height: clamp(400px, 58vw, 540px);">
         @foreach ($heroSlides as $slideIndex => $slide)
             <div data-hero-slide @if($slideIndex > 0) aria-hidden="true" @endif class="absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none {{ $slideIndex === 0 ? 'opacity-100' : 'opacity-0' }}">
                 <img src="{{ $heroImages[$slideIndex] ?? $heroFallbackImage }}" alt="" class="h-full w-full object-cover object-center">
