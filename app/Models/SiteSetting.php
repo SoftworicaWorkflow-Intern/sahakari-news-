@@ -77,6 +77,11 @@ class SiteSetting extends Model
         return static::get(self::SITE_SLOGAN, 'नेपालको राष्ट्रिय सहकारी तथा वित्तीय समाचार पोर्टल') ?: 'नेपालको राष्ट्रिय सहकारी तथा वित्तीय समाचार पोर्टल';
     }
 
+    public static function siteLogo(): string
+    {
+        return static::get(self::SITE_LOGO, 'image/logo.png') ?: 'image/logo.png';
+    }
+
     public static function contactEmail(): string
     {
         return static::get(self::CONTACT_EMAIL, 'info@sahakarikhabar.com') ?: 'info@sahakarikhabar.com';

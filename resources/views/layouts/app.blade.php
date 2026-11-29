@@ -53,7 +53,8 @@
             <header class="border-b border-slate-200 bg-white text-slate-900 dark:border-white/10 dark:bg-[#0b1524] dark:text-[#f8fafc]">
                 <div class="mx-auto flex max-w-7xl items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-6 lg:px-8">
                     <a href="{{ route('home') }}" class="group flex min-w-0 items-center">
-                        <img src="{{ asset('image/logo.png') }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="h-16 w-auto max-w-[380px] object-contain sm:h-20 sm:max-w-[500px] md:h-24 md:max-w-[560px]">
+                        @php($resolvedSiteLogo = str_starts_with($siteLogo ?? 'image/logo.png', 'http') ? $siteLogo : asset(ltrim($siteLogo ?? 'image/logo.png', '/')))
+                        <img src="{{ $resolvedSiteLogo }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="h-16 w-auto max-w-[380px] object-contain sm:h-20 sm:max-w-[500px] md:h-24 md:max-w-[560px]">
                     </a>
 
                     <div class="ml-auto flex items-center gap-2 sm:gap-3">
@@ -211,9 +212,7 @@
                         {{-- Col 1: About & Generic Branding --}}
                         <div>
                             <div class="flex items-center gap-2.5">
-                                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow">
-                                    <svg class="h-6 w-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                                </div>
+                                <img src="{{ asset('image/fev icon.png') }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="h-11 w-11 rounded-full bg-white p-0.5 object-contain shadow">
                                 <span class="text-xl font-black text-white font-display">{{ $siteName ?? 'सहकारी खबर' }}</span>
                             </div>
                             <p class="mt-4 text-xs leading-relaxed text-slate-400">

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Admin Login | वनको खबर')
+@section('title', 'Admin Login | ' . ($siteName ?? 'सहकारी खबर'))
 
 @section('content')
     <section class="mx-auto max-w-md px-4 py-20 sm:px-6 lg:px-8">

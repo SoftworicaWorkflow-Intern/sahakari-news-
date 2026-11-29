@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Login | वनको खबर')
+@section('title', 'Login | ' . ($siteName ?? 'सहकारी खबर'))
 
 @section('content')
     <section class="mx-auto max-w-md px-4 py-20 sm:px-6 lg:px-8">
         <div class="rounded-[30px] bg-white p-8 shadow-[0_18px_45px_rgba(19,41,26,0.05)] dark:bg-[#17242b]">
             <div class="mb-8 text-center">
-                <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2E7D32] to-[#1B5E20] text-2xl text-white">🌿</div>
-                <h1 class="mt-5 font-display text-3xl font-bold text-[#1B5E20] dark:text-[#edf5ee]">Welcome back</h1>
+                <img src="{{ asset('image/fev icon.png') }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="mx-auto h-16 w-16 rounded-full object-contain shadow-md ring-2 ring-[#0d5c3a]/20 bg-white p-1">
+                <h1 class="mt-5 font-display text-3xl font-bold text-[#0f2942] dark:text-[#edf5ee]">Welcome back</h1>
             </div>
 
             <form method="POST" action="{{ route('login') }}" class="space-y-5">

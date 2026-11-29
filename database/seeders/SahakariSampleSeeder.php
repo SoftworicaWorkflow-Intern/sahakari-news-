@@ -16,6 +16,7 @@ class SahakariSampleSeeder extends Seeder
         SiteSetting::set(SiteSetting::SITE_NAME, 'सहकारी खबर');
         SiteSetting::set(SiteSetting::SITE_NAME_EN, 'Sahakari Khabar');
         SiteSetting::set(SiteSetting::SITE_SLOGAN, 'नेपालको राष्ट्रिय सहकारी, वित्तीय तथा उद्यमशीलता समाचार पोर्टल');
+        SiteSetting::set(SiteSetting::SITE_LOGO, 'image/logo.png');
         SiteSetting::set(SiteSetting::CONTACT_EMAIL, 'contact@sahakarikhabar.com');
         SiteSetting::set(SiteSetting::CONTACT_PHONE, '+९७७-०१-५९०१२३४');
         SiteSetting::set(SiteSetting::CONTACT_ADDRESS, 'अनामनगर, काठमाडौं, नेपाल');

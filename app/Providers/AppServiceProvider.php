@@ -67,6 +67,7 @@ class AppServiceProvider extends ServiceProvider
                 'siteName' => SiteSetting::siteName(),
                 'siteNameEn' => SiteSetting::siteNameEn(),
                 'siteSlogan' => SiteSetting::siteSlogan(),
+                'siteLogo' => SiteSetting::siteLogo(),
                 'contactEmail' => SiteSetting::contactEmail(),
                 'contactPhone' => SiteSetting::contactPhone(),
                 'contactAddress' => SiteSetting::contactAddress(),

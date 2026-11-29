@@ -1,17 +1,17 @@
 @extends('layouts.app')
 
-@section('title', 'Privacy Policy | वनको खबर')
+@section('title', 'Privacy Policy | ' . ($siteName ?? 'सहकारी खबर'))
 
 @section('content')
     <section class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
         <div class="mb-8 text-center">
-            <p class="text-xs font-bold uppercase tracking-[0.3em] text-[#2E7D32]">Privacy</p>
-            <h1 class="mt-3 font-display text-4xl font-bold text-[#1B5E20] dark:text-[#edf5ee]">Privacy Policy</h1>
+            <p class="text-xs font-bold uppercase tracking-[0.3em] text-[#0d5c3a]">Privacy</p>
+            <h1 class="mt-3 font-display text-4xl font-bold text-[#0f2942] dark:text-[#edf5ee]">Privacy Policy</h1>
         </div>
 
         <div class="rounded-[30px] bg-white p-8 shadow-[0_18px_45px_rgba(19,41,26,0.05)] dark:bg-[#17242b] dark:text-[#edf5ee]">
             <div class="space-y-6 text-sm leading-7 text-[#4f5c4f] dark:text-[#dce8dd]">
-                <p>वनको खबरले सार्वजनिक समाचार, वन संरक्षण, जलवायु परिवर्तन, र वातावरणीय विषयवस्तुलाई तथ्यपरक र सुरक्षित रूपमा साझा गर्न सहयोग गर्दछ। हामीले प्रयोगकर्ताहरूको गोपनीयता र व्यक्तिगत डाटाको सुरक्षा लाई महत्वपूर्ण मान्दछौं।</p>
+                <p>{{ $siteName ?? 'सहकारी खबर' }}ले सहकारी क्षेत्रका समाचार, वित्तीय विश्लेषण, नीति तथा नियमन, र सदस्य सचेतनाका सामग्रीहरूलाई तथ्यपरक र सुरक्षित रूपमा साझा गर्न सहयोग गर्दछ। हामीले प्रयोगकर्ताहरूको गोपनीयता र व्यक्तिगत डाटाको सुरक्षा लाई महत्वपूर्ण मान्दछौं।</p>
                 <p>हामीले आईपी ठेगाना, ब्राउजर जानकारी,訪िश्रृंखला, र त्यस्ता सामान्य प्रयोग मेटाडाटा मात्र संग्रह गर्न सक्छौं ताकि साइटको उपयोग, सुरक्षा, र सेवा गुणस्तर सुधार गर्न सकियोस्।</p>
                 <p>तपाईंले हामीलाई प्रदान गर्ने इमेल, नाम, र अन्य व्यक्तिगत विवरणहरू केवल सम्पर्क, प्रतिक्रिया व्यवस्थापन र समाचार सेवा सुधारका लागि प्रयोग गरिन्छ।</p>
                 <p>हामीले तेस्रो पक्षलाई व्यक्तिगत सूचना बेवास्ता नदिने र सार्वजनिक रूपमा प्रकट नगर्ने व्यवस्था राख्छौं, यद्यपि कानूनी आवश्यकतामा या प्रवर्तन प्रक्रियामा सहयोग गर्न आवश्यक पर्ने अवस्थाहरूमा सूचना खुला गर्न सकिन्छ।</p>
