@@ -31,7 +31,7 @@
     </style>
 
     <section class="dashboard-shell w-full">
-        <div class="relative flex h-full overflow-hidden bg-[#edf4f8] shadow-[0_28px_80px_rgba(11,30,52,0.14)] ring-1 ring-[#dfeaf2]">
+        <div class="relative flex h-full overflow-hidden bg-[#edf4f8]">
             @include('admin.partials.sidebar')
 
             <div class="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -77,6 +77,11 @@
                             </svg>
                             New Advertisement
                         </button>
+                    </div>
+                @elseif ($pageType === 'general-settings')
+                    <div class="mb-5">
+                        <h1 class="text-2xl font-bold tracking-tight text-[#1b2433]">Tell readers about this website</h1>
+                        <p class="mt-1 max-w-xl text-sm leading-6 text-[#51657c]">Fill in what people see in the header, footer, and social icons. Leave a box empty if you do not use it yet.</p>
                     </div>
                 @else
                     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -949,78 +954,84 @@
                         </form>
                     </section>
                 @elseif ($pageType === 'general-settings')
-                    <section class="mt-6 max-w-4xl rounded-[20px] bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.04)] sm:p-7">
-                        <div class="mb-6 border-b border-slate-100 pb-4">
-                            <h2 class="text-lg font-bold text-[#1b2433]">Website Identity and General Settings</h2>
-                            <p class="mt-1 text-sm text-[#51657c]">Configure generic portal branding, contact details, and homepage options without hardcoding.</p>
-                        </div>
-
-                        <form method="POST" action="{{ route('admin.settings.general.update') }}" class="space-y-5">
-                            @csrf
-                            <div class="grid gap-4 sm:grid-cols-2">
+                    <form method="POST" action="{{ route('admin.settings.general.update') }}" class="max-w-3xl space-y-4">
+                        @csrf
+                        <section class="rounded-2xl bg-white p-5 sm:p-6">
+                            <h2 class="text-base font-bold text-[#1b2433]">What is the website called?</h2>
+                            <p class="mt-1 text-sm text-slate-500">This name appears next to the logo and in the browser tab.</p>
+                            <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label class="text-sm font-medium text-slate-700">Website Name (नेपाली नाम) *</label>
-                                    <input class="form-input mt-1" type="text" name="site_name" value="{{ old('site_name', $siteName) }}" required>
+                                    <label class="text-sm font-medium text-slate-700" for="site_name">Name in Nepali</label>
+                                    <input id="site_name" class="form-input" type="text" name="site_name" value="{{ old('site_name', $siteName) }}" placeholder="सहकारी खबर" required>
                                 </div>
                                 <div>
-                                    <label class="text-sm font-medium text-slate-700">English Name (Optional)</label>
-                                    <input class="form-input mt-1" type="text" name="site_name_en" value="{{ old('site_name_en', $siteNameEn) }}">
+                                    <label class="text-sm font-medium text-slate-700" for="site_name_en">Name in English</label>
+                                    <input id="site_name_en" class="form-input" type="text" name="site_name_en" value="{{ old('site_name_en', $siteNameEn) }}" placeholder="Sahakari Khabar">
                                 </div>
-                            </div>
-
-                            <div>
-                                <label class="text-sm font-medium text-slate-700">Portal Slogan / Tagline</label>
-                                <input class="form-input mt-1" type="text" name="site_slogan" value="{{ old('site_slogan', $siteSlogan) }}">
-                            </div>
-
-                            <div class="grid gap-4 sm:grid-cols-3">
-                                <div>
-                                    <label class="text-sm font-medium text-slate-700">Contact Email</label>
-                                    <input class="form-input mt-1" type="email" name="contact_email" value="{{ old('contact_email', $contactEmail) }}">
-                                </div>
-                                <div>
-                                    <label class="text-sm font-medium text-slate-700">Contact Phone</label>
-                                    <input class="form-input mt-1" type="text" name="contact_phone" value="{{ old('contact_phone', $contactPhone) }}">
-                                </div>
-                                <div>
-                                    <label class="text-sm font-medium text-slate-700">Office Address</label>
-                                    <input class="form-input mt-1" type="text" name="contact_address" value="{{ old('contact_address', $contactAddress) }}">
+                                <div class="sm:col-span-2">
+                                    <label class="text-sm font-medium text-slate-700" for="site_slogan">One-line description</label>
+                                    <input id="site_slogan" class="form-input" type="text" name="site_slogan" value="{{ old('site_slogan', $siteSlogan) }}" placeholder="A short line about what you publish">
                                 </div>
                             </div>
+                        </section>
 
-                            <div class="grid gap-4 sm:grid-cols-3">
+                        <section class="rounded-2xl bg-white p-5 sm:p-6">
+                            <h2 class="text-base font-bold text-[#1b2433]">How can people reach you?</h2>
+                            <p class="mt-1 text-sm text-slate-500">Shown in the top bar and at the bottom of every page.</p>
+                            <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label class="text-sm font-medium text-slate-700">Facebook Page URL</label>
-                                    <input class="form-input mt-1" type="url" name="facebook_url" value="{{ old('facebook_url', $facebookUrl) }}">
+                                    <label class="text-sm font-medium text-slate-700" for="contact_email">Email</label>
+                                    <input id="contact_email" class="form-input" type="email" name="contact_email" value="{{ old('contact_email', $contactEmail) }}" placeholder="info@example.com">
                                 </div>
                                 <div>
-                                    <label class="text-sm font-medium text-slate-700">Twitter / X URL</label>
-                                    <input class="form-input mt-1" type="url" name="twitter_url" value="{{ old('twitter_url', $twitterUrl) }}">
+                                    <label class="text-sm font-medium text-slate-700" for="contact_phone">Phone</label>
+                                    <input id="contact_phone" class="form-input" type="text" name="contact_phone" value="{{ old('contact_phone', $contactPhone) }}" placeholder="01-0000000">
                                 </div>
-                                <div>
-                                    <label class="text-sm font-medium text-slate-700">YouTube URL</label>
-                                    <input class="form-input mt-1" type="url" name="youtube_url" value="{{ old('youtube_url', $youtubeUrl) }}">
+                                <div class="sm:col-span-2">
+                                    <label class="text-sm font-medium text-slate-700" for="contact_address">Office address</label>
+                                    <input id="contact_address" class="form-input" type="text" name="contact_address" value="{{ old('contact_address', $contactAddress) }}" placeholder="City, Nepal">
                                 </div>
                             </div>
+                        </section>
 
-                            <div>
-                                <label class="text-sm font-medium text-slate-700">Footer About Summary</label>
-                                <textarea class="form-input mt-1" name="footer_about" rows="3">{{ old('footer_about', $footerAbout) }}</textarea>
+                        <section class="rounded-2xl bg-white p-5 sm:p-6">
+                            <h2 class="text-base font-bold text-[#1b2433]">Where else can readers follow you?</h2>
+                            <p class="mt-1 text-sm text-slate-500">Paste the full page link. Skip any network you do not use.</p>
+                            <div class="mt-4 grid gap-4">
+                                <div>
+                                    <label class="text-sm font-medium text-slate-700" for="facebook_url">Facebook page</label>
+                                    <input id="facebook_url" class="form-input" type="url" name="facebook_url" value="{{ old('facebook_url', $facebookUrl) }}" placeholder="https://facebook.com/your-page">
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-slate-700" for="twitter_url">X (Twitter)</label>
+                                    <input id="twitter_url" class="form-input" type="url" name="twitter_url" value="{{ old('twitter_url', $twitterUrl) }}" placeholder="https://x.com/your-name">
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-slate-700" for="youtube_url">YouTube channel</label>
+                                    <input id="youtube_url" class="form-input" type="url" name="youtube_url" value="{{ old('youtube_url', $youtubeUrl) }}" placeholder="https://youtube.com/@your-channel">
+                                </div>
                             </div>
+                        </section>
 
-                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                                <input type="checkbox" name="breaking_ticker_enabled" value="1" @checked($breakingTickerEnabled) class="mt-1 h-4 w-4 rounded border-slate-300 text-[#0d5c3a] focus:ring-[#0d5c3a]">
+                        <section class="rounded-2xl bg-white p-5 sm:p-6">
+                            <h2 class="text-base font-bold text-[#1b2433]">What should the bottom of the page say?</h2>
+                            <div class="mt-4">
+                                <label class="text-sm font-medium text-slate-700" for="footer_about">A short note about the newsroom</label>
+                                <textarea id="footer_about" class="form-input" name="footer_about" rows="3" placeholder="Two or three sentences readers see in the footer.">{{ old('footer_about', $footerAbout) }}</textarea>
+                            </div>
+                            <label class="mt-4 flex cursor-pointer items-start gap-3 rounded-xl bg-slate-50 px-4 py-3">
+                                <input type="checkbox" name="breaking_ticker_enabled" value="1" @checked($breakingTickerEnabled) class="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0d5c3a] focus:ring-[#0d5c3a]">
                                 <span>
-                                    <span class="block text-sm font-semibold text-slate-900">Enable Breaking News Ticker</span>
-                                    <span class="mt-0.5 block text-xs text-slate-500">When enabled, the animated breaking news ticker bar is shown below the navigation on public pages.</span>
+                                    <span class="block text-sm font-medium text-slate-800">Show the red breaking-news bar</span>
+                                    <span class="mt-0.5 block text-xs text-slate-500">It sits under the menu and scrolls the latest headlines.</span>
                                 </span>
                             </label>
+                        </section>
 
-                            <button type="submit" class="rounded-xl bg-[#0d5c3a] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#166534]">
-                                Save Website Settings
-                            </button>
-                        </form>
-                    </section>
+                        <button type="submit" class="rounded-xl bg-[#0d5c3a] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#166534]">
+                            Save these changes
+                        </button>
+                    </form>
                 @elseif ($pageType === 'comments')
                     <div class="mt-6 rounded-[20px] bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.04)] sm:p-7">
                         <div class="mb-6 border-b border-slate-100 pb-4">

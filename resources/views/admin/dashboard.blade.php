@@ -31,7 +31,7 @@
     </style>
 
     <section class="dashboard-shell w-full">
-        <div class="relative flex h-full overflow-hidden bg-[#edf4f8] shadow-[0_28px_80px_rgba(11,30,52,0.14)] ring-1 ring-[#dfeaf2]">
+        <div class="relative flex h-full overflow-hidden bg-[#edf4f8]">
             @include('admin.partials.sidebar')
 
             <div class="flex min-h-0 min-w-0 flex-1 flex-col">
