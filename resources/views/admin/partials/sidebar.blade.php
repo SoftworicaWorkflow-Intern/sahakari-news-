@@ -50,7 +50,7 @@
                     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-slate-900 transition">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
                     </span>
-                    <span class="sidebar-label">Articles (समाचार)</span>
+                    <span class="sidebar-label">Articles</span>
                 </span>
             </a>
 
@@ -61,7 +61,7 @@
                     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-slate-900 transition">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                     </span>
-                    <span class="sidebar-label">Categories (वर्गहरू)</span>
+                    <span class="sidebar-label">Categories</span>
                 </span>
             </a>
 
@@ -94,7 +94,7 @@
                     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-slate-900 transition">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                     </span>
-                    <span class="sidebar-label">Comments (टिप्पणी)</span>
+                    <span class="sidebar-label">Comments</span>
                 </span>
             </a>
 
@@ -131,33 +131,53 @@
                 </span>
             </a>
 
-            {{-- Settings Submenu --}}
-            <div class="pt-2">
-                <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/60">Settings & Security</div>
-                
-                <a href="{{ route('admin.settings.general') }}" 
-                   class="sidebar-item {{ request()->routeIs('admin.settings.general*') ? 'active bg-white/15 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs transition">
-                    <span>⚙️</span>
-                    <span>Website Settings</span>
-                </a>
+            {{-- Settings & Security Dropdown --}}
+            @php($settingsActive = request()->routeIs('admin.settings.*'))
+            <div class="pt-1">
+                <button type="button"
+                        id="settingsDropdownToggle"
+                        aria-expanded="{{ $settingsActive ? 'true' : 'false' }}"
+                        aria-controls="settingsDropdownMenu"
+                        class="sidebar-item {{ $settingsActive ? 'active bg-white/15 text-white shadow-sm ring-1 ring-white/20' : 'text-slate-200 hover:bg-white/5 hover:text-white' }} group flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition">
+                    <span class="flex items-center gap-2.5">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-slate-900 transition">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </span>
+                        <span class="sidebar-label">Settings &amp; Security</span>
+                    </span>
+                    <svg id="settingsDropdownChevron"
+                         class="sidebar-label h-3.5 w-3.5 shrink-0 text-slate-300 transition-transform duration-200 {{ $settingsActive ? 'rotate-180' : '' }}"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
+                    </svg>
+                </button>
 
-                <a href="{{ route('admin.settings.homepage-header') }}" 
-                   class="sidebar-item {{ request()->routeIs('admin.settings.homepage-header*') ? 'active bg-white/15 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs transition">
-                    <span>📅</span>
-                    <span>Header Date / Ads</span>
-                </a>
+                <div id="settingsDropdownMenu"
+                     class="sidebar-settings-submenu {{ $settingsActive ? '' : 'hidden' }} mt-1 ml-3 space-y-0.5 border-l border-white/15 pl-2.5">
+                    <a href="{{ route('admin.settings.general') }}" 
+                       class="sidebar-item {{ request()->routeIs('admin.settings.general*') ? 'active bg-white/15 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs transition">
+                        <span>⚙️</span>
+                        <span>Website Settings</span>
+                    </a>
 
-                <a href="{{ route('admin.settings.admins') }}" 
-                   class="sidebar-item {{ request()->routeIs('admin.settings.admins*') ? 'active bg-white/15 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs transition">
-                    <span>🛡️</span>
-                    <span>Admin Accounts</span>
-                </a>
+                    <a href="{{ route('admin.settings.homepage-header') }}" 
+                       class="sidebar-item {{ request()->routeIs('admin.settings.homepage-header*') ? 'active bg-white/15 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs transition">
+                        <span>📅</span>
+                        <span>Header Date / Ads</span>
+                    </a>
 
-                <a href="{{ route('admin.settings.password') }}" 
-                   class="sidebar-item {{ request()->routeIs('admin.settings.password*') ? 'active bg-white/15 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs transition">
-                    <span>🔑</span>
-                    <span>Change Password</span>
-                </a>
+                    <a href="{{ route('admin.settings.admins') }}" 
+                       class="sidebar-item {{ request()->routeIs('admin.settings.admins*') ? 'active bg-white/15 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs transition">
+                        <span>🛡️</span>
+                        <span>Admin Accounts</span>
+                    </a>
+
+                    <a href="{{ route('admin.settings.password') }}" 
+                       class="sidebar-item {{ request()->routeIs('admin.settings.password*') ? 'active bg-white/15 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs transition">
+                        <span>🔑</span>
+                        <span>Change Password</span>
+                    </a>
+                </div>
             </div>
         </nav>
     </div>
@@ -177,3 +197,23 @@
         </form>
     </div>
 </aside>
+
+<script>
+    (function () {
+        const toggle = document.getElementById('settingsDropdownToggle');
+        const menu = document.getElementById('settingsDropdownMenu');
+        const chevron = document.getElementById('settingsDropdownChevron');
+
+        if (!toggle || !menu) {
+            return;
+        }
+
+        toggle.addEventListener('click', function () {
+            const isHidden = menu.classList.toggle('hidden');
+            toggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+            if (chevron) {
+                chevron.classList.toggle('rotate-180', !isHidden);
+            }
+        });
+    })();
+</script>

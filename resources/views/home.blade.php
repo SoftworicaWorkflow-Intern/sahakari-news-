@@ -449,34 +449,6 @@
         </div>
     </section>
 
-    {{-- SECTION M: NEWSLETTER SUBSCRIPTION --}}
-    <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div class="rounded-3xl bg-gradient-to-r from-[#0d5c3a] via-[#104b32] to-[#0f2942] p-8 text-white shadow-xl lg:p-12">
-            <div class="grid gap-8 lg:grid-cols-2 items-center">
-                <div>
-                    <span class="rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-300">
-                        📬 डिजिटल न्यूजलेटर
-                    </span>
-                    <h3 class="mt-3 font-display text-2xl font-black sm:text-3xl">
-                        सहकारी तथा वित्तीय समाचार इमेलमा पाउनुहोस्
-                    </h3>
-                    <p class="mt-2 text-sm text-slate-200">
-                        हरेक हप्ताका प्रमुख सहकारी निर्णय, मौद्रिक नीति, नियमन, र सफलताका कथाहरू तपाईंको इनबक्समा।
-                    </p>
-                </div>
-                <div>
-                    <form action="{{ route('newsletter.subscribe') }}" method="POST" class="flex flex-col gap-3 sm:flex-row">
-                        @csrf
-                        <input type="email" name="email" required placeholder="तपाईंको आधिकारिक इमेल..." class="h-12 flex-1 rounded-full border border-white/20 bg-white/10 px-5 text-sm text-white placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400">
-                        <button type="submit" class="h-12 rounded-full bg-amber-400 px-6 text-sm font-bold text-slate-950 shadow transition hover:bg-amber-300">
-                            सदस्यता लिनुहोस्
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </section>
-
     {{-- SECTION N: SECTION-BOTTOM ADVERTISEMENT --}}
     @if ($homeAdvertisements->has('section-bottom'))
         <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
