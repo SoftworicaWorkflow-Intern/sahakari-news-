@@ -98,17 +98,6 @@
                 </span>
             </a>
 
-            {{-- Newsletter Subscribers --}}
-            <a href="{{ route('admin.subscribers') }}"
-               class="sidebar-item {{ request()->routeIs('admin.subscribers*') ? 'active bg-white/15 text-white shadow-sm ring-1 ring-white/20' : 'text-slate-200 hover:bg-white/5 hover:text-white' }} group flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition">
-                <span class="flex items-center gap-2.5">
-                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-slate-900 transition">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                    </span>
-                    <span class="sidebar-label">Subscribers</span>
-                </span>
-            </a>
-
             {{-- Users --}}
             <a href="{{ route('admin.users') }}" 
                class="sidebar-item {{ request()->routeIs('admin.users*') ? 'active bg-white/15 text-white shadow-sm ring-1 ring-white/20' : 'text-slate-200 hover:bg-white/5 hover:text-white' }} group flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition">
