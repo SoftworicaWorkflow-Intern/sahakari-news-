@@ -610,7 +610,8 @@ class AdminSectionManagementTest extends TestCase
             ->assertSee('Registered users')
             ->assertSee('admin@vankokhabar.com')
             ->assertSee('Joined')
-            ->assertSee('Last login');
+            ->assertSee('Last login')
+            ->assertSee('href="'.route('admin.settings.admins').'"', false);
     }
 
     public function test_article_list_uses_detail_and_delete_modals_with_separate_edit_route(): void

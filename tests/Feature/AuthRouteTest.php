@@ -329,13 +329,18 @@ class AuthRouteTest extends TestCase
             ->assertSee('alt="AURA Tech Solutions - Accelerate Your Digital Journey"', false)
             ->assertSee('वन विभागका अनुसार')
             ->assertDontSee('�')
-            ->assertSee('500 views', false)
+            ->assertDontSee('views', false)
             ->assertSee('id="articleBodyWithAds"', false)
             ->assertSee('xl:grid-cols-[minmax(0,7fr)_minmax(280px,3fr)]', false)
             ->assertSee('name="name"', false)
             ->assertSee('name="body"', false)
             ->assertDontSee('मंगला')
             ->assertDontSee('गणेश');
+
+        $this->assertDatabaseHas('news', [
+            'slug' => 'community-forest-story',
+            'views' => 1,
+        ]);
     }
 
     public function test_reader_can_submit_a_comment_on_an_article(): void
@@ -388,7 +393,6 @@ class AuthRouteTest extends TestCase
     {
         $categories = [
             'forest-conservation' => 'वन संरक्षण',
-            'wildlife' => 'वन्यजन्तु',
             'environment' => 'वातावरण',
             'climate-change' => 'जलवायु परिवर्तन',
             'community-forest' => 'सामुदायिक वन',
@@ -457,9 +461,11 @@ class AuthRouteTest extends TestCase
     {
         $this->get(route('category.show', 'wildlife'))
             ->assertOk()
-            ->assertSee('चितवनमा कोसी नदा क्षेत्रमा बाघको बसाइँ बढ्यो')
-            ->assertSee('वन्यजन्तुको बासस्थान जोगाउन क्यामेरा ट्र्याप विस्तार')
-            ->assertSee('चितवन क्षेत्रमा गैँडाको गणना सुरु');
+            ->assertSee('सहकारी समाचार')
+            ->assertSee('सहकारीमा आधुनिक प्रविधि र डिजिटलाइजेसन')
+            ->assertDontSee('चितवनमा कोसी नदा क्षेत्रमा बाघको बसाइँ बढ्यो')
+            ->assertDontSee('वन्यजन्तुको बासस्थान जोगाउन क्यामेरा ट्र्याप विस्तार')
+            ->assertDontSee('चितवन क्षेत्रमा गैँडाको गणना सुरु');
     }
 
     public function test_gallery_images_open_the_full_size_image(): void
@@ -525,13 +531,21 @@ class AuthRouteTest extends TestCase
             ->assertSee('Featured database story')
             ->assertSee('Latest database story')
             ->assertSee('Live forest category')
-            ->assertSee('1,234')
+            ->assertDontSee('views', false)
+            ->assertDontSee('1,234', false)
+            ->assertDontSee('321', false)
             ->assertSee(route('category.show', 'live-forest'), false);
 
         $this->get(route('news.show', 'featured-database-story'))
             ->assertOk()
             ->assertSee('Featured database story')
-            ->assertSee('Article content stored in the database.');
+            ->assertSee('Article content stored in the database.')
+            ->assertDontSee('views', false);
+
+        $this->assertDatabaseHas('news', [
+            'slug' => 'featured-database-story',
+            'views' => 1235,
+        ]);
 
         $this->get(route('category.show', 'live-forest'))
             ->assertOk()

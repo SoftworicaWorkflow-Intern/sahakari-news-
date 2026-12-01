@@ -46,10 +46,9 @@
                                 </h3>
                                 <p class="mt-1 text-xs text-slate-500 line-clamp-2">{{ $item['excerpt'] }}</p>
                             </div>
-                            <div class="mt-3 flex items-center gap-3 text-[11px] text-slate-400">
+                            <div class="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
                                 <span>📅 {{ $item['date'] }}</span>
-                                <span>•</span>
-                                <span>✍️ {{ $item['author'] }}</span>
+                                @include('partials.author-byline', ['authorName' => $item['author'], 'authorPhotoUrl' => $item['author_photo'] ?? null, 'size' => 'compact'])
                             </div>
                         </div>
                     </article>

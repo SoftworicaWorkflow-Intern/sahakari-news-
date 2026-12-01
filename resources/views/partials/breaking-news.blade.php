@@ -1,7 +1,7 @@
 @if ($breakingTickerEnabled ?? true)
     <div class="border-b border-slate-200 bg-white text-[#0b1f3a] dark:border-white/10 dark:bg-[#101820] dark:text-slate-100">
-        <div class="mx-auto flex max-w-7xl items-stretch">
-            <div class="flex shrink-0 items-center gap-2 bg-[#dc2626] px-3 py-2 text-[11px] font-extrabold uppercase tracking-wider text-white sm:px-4">
+        <div class="mx-auto flex max-w-7xl items-stretch justify-start">
+            <div class="order-first flex shrink-0 items-center gap-2 bg-[#dc2626] px-3 py-2 text-[11px] font-extrabold uppercase tracking-wider text-white sm:px-4">
                 <span class="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-white"></span>
                 <span>Breaking</span>
             </div>

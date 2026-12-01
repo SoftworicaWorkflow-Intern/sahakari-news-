@@ -98,7 +98,12 @@
             </div>
             <div>
                 <label class="text-sm font-medium text-slate-700">Author</label>
-                <input class="form-input" type="text" name="author" value="{{ $userName ?? 'Admin User' }}">
+                <select class="form-input" name="author_id" required>
+                    <option value="">Select author</option>
+                    @foreach ($authorProfiles as $authorProfile)
+                        <option value="{{ $authorProfile->id }}" @selected((string) old('author_id') === (string) $authorProfile->id)>{{ $authorProfile->name }}</option>
+                    @endforeach
+                </select>
             </div>
             <div>
                 <label class="text-sm font-medium text-slate-700">Publish / Draft status</label>
@@ -229,6 +234,7 @@
                         $articleImage = is_object($item) ? ($item->image_url ?? '') : ($item['image_url'] ?? '');
                         $articleMeta = is_object($item) ? ($item->category->name ?? $item->category ?? 'Uncategorized') : ($item['category'] ?? $item['category_name'] ?? 'Uncategorized');
                         $articleAuthor = is_object($item) ? ($item->author ?? '') : ($item['author'] ?? '');
+                        $articleAuthorId = is_object($item) ? ($item->author_id ?? '') : ($item['author_id'] ?? '');
                         $articleStatus = is_object($item) ? ($item->status ?? 'published') : ($item['status'] ?? 'published');
                         $articleFeatured = (bool) (is_object($item) ? ($item->featured ?? false) : ($item['featured'] ?? false));
                         $articleCategoryId = is_object($item) ? ($item->category_id ?? '') : ($item['category_id'] ?? '');
@@ -374,7 +380,12 @@
                                     </div>
                                     <div>
                                         <label class="text-sm font-medium text-slate-700">Author</label>
-                                        <input class="form-input" type="text" name="author" value="{{ $articleAuthor }}">
+                                        <select class="form-input" name="author_id">
+                                            <option value="">Select author</option>
+                                            @foreach ($authorProfiles as $authorProfile)
+                                                <option value="{{ $authorProfile->id }}" @selected((string) $articleAuthorId === (string) $authorProfile->id)>{{ $authorProfile->name }}</option>
+                                            @endforeach
+                                        </select>
                                     </div>
                                     <div>
                                         <label class="text-sm font-medium text-slate-700">Publish / Draft status</label>

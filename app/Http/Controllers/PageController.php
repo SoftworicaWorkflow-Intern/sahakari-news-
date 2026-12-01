@@ -4,19 +4,23 @@ namespace App\Http\Controllers;
 
 use App\Models\Advertisement;
 use App\Models\ArticleComment;
+use App\Models\Author;
 use App\Models\Category;
 use App\Models\News;
 use App\Models\NewsletterSubscriber;
 use App\Models\Page;
 use App\Models\SiteSetting;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 
 class PageController extends Controller
 {
@@ -487,7 +491,7 @@ class PageController extends Controller
     public function home()
     {
         $publishedStories = News::query()
-            ->with('category')
+            ->with(['category', 'authorProfile'])
             ->where('status', 'published')
             ->latest()
             ->get();
@@ -607,7 +611,10 @@ class PageController extends Controller
             'category' => $story->category?->name ?? 'सहकारी समाचार',
             'category_slug' => $categorySlug,
             'category_icon' => $this->categoryIcon($categorySlug),
-            'author' => $story->author ?? 'सम्पादकीय समूह',
+            'author' => $story->authorProfile?->name ?? $story->author ?? 'सम्पादकीय समूह',
+            'author_photo' => $story->authorProfile?->photo_path
+                ? Storage::disk('public')->url($story->authorProfile->photo_path)
+                : null,
             'reporter' => $story->reporter ?? '',
             'published_at' => $story->created_at?->format('M d, Y') ?? '',
             'date' => $story->created_at?->format('M d, Y') ?? '',
@@ -696,7 +703,7 @@ class PageController extends Controller
     public function showNews(string $slug)
     {
         $story = News::query()
-            ->with('category')
+            ->with(['category', 'authorProfile'])
             ->where('status', 'published')
             ->where('slug', $slug)
             ->first();
@@ -707,7 +714,7 @@ class PageController extends Controller
 
             $article = $this->newsCardData($story);
             $related = News::query()
-                ->with('category')
+                ->with(['category', 'authorProfile'])
                 ->where('status', 'published')
                 ->where('category_id', $story->category_id)
                 ->whereKeyNot($story->id)
@@ -717,7 +724,7 @@ class PageController extends Controller
                 ->map(fn (News $relatedStory): array => $this->newsCardData($relatedStory))
                 ->all();
             $mostRead = News::query()
-                ->with('category')
+                ->with(['category', 'authorProfile'])
                 ->where('status', 'published')
                 ->whereKeyNot($story->id)
                 ->orderByDesc('views')
@@ -805,7 +812,7 @@ class PageController extends Controller
         $normalizedQuery = strtolower($query);
 
         $publishedStories = News::query()
-            ->with('category')
+            ->with(['category', 'authorProfile'])
             ->where('status', 'published')
             ->latest()
             ->get();
@@ -935,6 +942,10 @@ class PageController extends Controller
 
     public function category(string $slug)
     {
+        $slug = in_array($slug, ['wildlife', 'mukhy-samachar'], true)
+            ? 'sahakari-samachar'
+            : $slug;
+
         $categoriesMap = [
             'sahakari-samachar' => [
                 'title' => 'सहकारी समाचार',
@@ -994,7 +1005,7 @@ class PageController extends Controller
 
         if ($databaseCategory) {
             $databaseStories = $databaseCategory->news()
-                ->with('category')
+                ->with(['category', 'authorProfile'])
                 ->where('status', 'published')
                 ->latest()
                 ->get();
@@ -1099,7 +1110,7 @@ class PageController extends Controller
         $sortKey = in_array($sortKey, self::ARTICLE_SORT_COLUMNS, true) ? $sortKey : '';
         $sortDirection = request('dir') === 'asc' ? 'asc' : 'desc';
 
-        $query = News::query()->with('category')->select('news.*');
+        $query = News::query()->with(['category', 'authorProfile'])->select('news.*');
 
         if ($search !== '') {
             $query->where(function ($builder) use ($search) {
@@ -1161,6 +1172,7 @@ class PageController extends Controller
             'tableColumns' => ['Thumbnail', 'Title', 'Category', 'Author', 'Status', 'Read Time', 'Views', 'Actions'],
             'categories' => Category::query()->orderBy('name')->get(),
             'authors' => $authors,
+            'authorProfiles' => Author::query()->orderBy('name')->get(),
             'filters' => [
                 'search' => $search,
                 'category_id' => (string) $categoryId,
@@ -1181,8 +1193,9 @@ class PageController extends Controller
     public function editArticle(int $id)
     {
         return $this->adminSection('Edit article', 'Update the story details and publishing status', [], collect(), 'article-edit', [
-            'article' => News::query()->with('category')->findOrFail($id),
+            'article' => News::query()->with(['category', 'authorProfile'])->findOrFail($id),
             'categories' => Category::query()->orderBy('name')->get(),
+            'authorProfiles' => Author::query()->orderBy('name')->get(),
         ]);
     }
 
@@ -1195,6 +1208,7 @@ class PageController extends Controller
             'excerpt' => ['nullable', 'string'],
             'content' => ['nullable', 'string'],
             'category_id' => ['nullable', 'exists:categories,id'],
+            'author_id' => ['nullable', 'exists:authors,id'],
             'status' => ['required', 'in:draft,published,pending'],
             'image_url' => ['nullable', 'url'],
             'author' => ['nullable', 'string', 'max:255'],
@@ -1206,8 +1220,15 @@ class PageController extends Controller
             'seo_description' => ['nullable', 'string'],
         ]);
 
+        $authorId = $validated['author_id'] ?? null;
+        $authorName = $authorId !== null
+            ? Author::findOrFail($authorId)->name
+            : ($validated['author'] ?? Auth::user()->name);
+
         News::create([
             ...$validated,
+            'author_id' => $authorId,
+            'author' => $authorName,
             'featured' => $request->boolean('featured'),
             'is_breaking' => $request->boolean('is_breaking'),
             'views' => 0,
@@ -1227,6 +1248,7 @@ class PageController extends Controller
             'excerpt' => ['nullable', 'string'],
             'content' => ['nullable', 'string'],
             'category_id' => ['nullable', 'exists:categories,id'],
+            'author_id' => ['nullable', 'exists:authors,id'],
             'status' => ['required', 'in:draft,published,pending'],
             'image_url' => ['nullable', 'url'],
             'author' => ['nullable', 'string', 'max:255'],
@@ -1236,8 +1258,17 @@ class PageController extends Controller
             'seo_description' => ['nullable', 'string'],
         ]);
 
+        $authorId = array_key_exists('author_id', $validated)
+            ? $validated['author_id']
+            : $article->author_id;
+        $authorName = $authorId !== null
+            ? Author::findOrFail($authorId)->name
+            : ($validated['author'] ?? $article->author);
+
         $article->update([
             ...$validated,
+            'author_id' => $authorId,
+            'author' => $authorName,
             'featured' => $request->boolean('featured'),
             'is_breaking' => $request->boolean('is_breaking'),
         ]);
@@ -1564,6 +1595,82 @@ class PageController extends Controller
         ]);
     }
 
+    public function adminAuthors(Request $request): View
+    {
+        $perPage = $this->resolveAdminPerPage($request, 10);
+        $authors = Author::query()
+            ->withCount('news')
+            ->orderBy('name')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return $this->adminSection('Authors', 'Manage author names and profile photos', [
+            ['label' => 'Author profiles', 'value' => (string) Author::query()->count(), 'meta' => 'available for articles'],
+        ], $authors, 'authors', [
+            'perPage' => $perPage,
+        ]);
+    }
+
+    public function editAuthor(int $id): View
+    {
+        return $this->adminSection('Edit author', 'Update an author profile used by published articles', [], collect(), 'author-edit', [
+            'authorProfile' => Author::findOrFail($id),
+        ]);
+    }
+
+    public function storeAuthor(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255', 'unique:authors,name'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $photo = $request->file('photo');
+        $photoPath = $photo?->store('authors', 'public');
+
+        if ($photo !== null && $photoPath === false) {
+            return back()->withErrors(['photo' => 'The profile photo could not be saved.'])->withInput();
+        }
+
+        Author::create([
+            'name' => $validated['name'],
+            'photo_path' => $photoPath,
+        ]);
+
+        return redirect()->route('admin.authors')->with('success', 'Author profile created.');
+    }
+
+    public function updateAuthor(Request $request, int $id): RedirectResponse
+    {
+        $author = Author::findOrFail($id);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255', 'unique:authors,name,'.$author->id],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $photo = $request->file('photo');
+        $photoPath = $photo?->store('authors', 'public');
+
+        if ($photo !== null && $photoPath === false) {
+            return back()->withErrors(['photo' => 'The profile photo could not be saved.'])->withInput();
+        }
+
+        $previousPhotoPath = $author->photo_path;
+        DB::transaction(function () use ($author, $validated, $photoPath, $previousPhotoPath): void {
+            $author->update([
+                'name' => $validated['name'],
+                'photo_path' => $photoPath ?? $previousPhotoPath,
+            ]);
+            $author->news()->update(['author' => $validated['name']]);
+        });
+
+        if ($photoPath !== null && $previousPhotoPath !== null) {
+            Storage::disk('public')->delete($previousPhotoPath);
+        }
+
+        return redirect()->route('admin.authors')->with('success', 'Author profile updated.');
+    }
+
     public function adminComments(Request $request)
     {
         $perPage = (int) $request->input('per_page', 15);
@@ -1887,6 +1994,7 @@ class PageController extends Controller
             'businessGrowth' => $meta['businessGrowth'] ?? [],
             'categories' => $meta['categories'] ?? [],
             'authors' => $meta['authors'] ?? collect(),
+            'authorProfiles' => $meta['authorProfiles'] ?? collect(),
             'filters' => $meta['filters'] ?? [],
             'activeFilters' => $meta['activeFilters'] ?? false,
             'sortKey' => $meta['sortKey'] ?? '',
@@ -1899,6 +2007,7 @@ class PageController extends Controller
             'typeFilter' => $meta['typeFilter'] ?? '',
             'editingAdvertisement' => $meta['editingAdvertisement'] ?? null,
             'article' => $meta['article'] ?? null,
+            'authorProfile' => $meta['authorProfile'] ?? null,
             'category' => $meta['category'] ?? null,
             'maxMonthlyNews' => $meta['maxMonthlyNews'] ?? 1,
             'monthlyReports' => $meta['monthlyReports'] ?? [],

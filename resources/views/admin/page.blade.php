@@ -110,14 +110,22 @@
                                 </svg>
                                 New Category
                             </button>
-                        @elseif ($pageType === 'users')
+                        @elseif ($pageType === 'authors')
                             <button type="button"
+                                    onclick="document.getElementById('authorComposer').classList.toggle('hidden')"
+                                    aria-controls="authorComposer"
                                     class="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-red-600/20 transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                                New Author
+                            </button>
+                        @elseif ($pageType === 'users')
+                            <a href="{{ route('admin.settings.admins') }}"
+                               class="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-red-600/20 transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                                     <path d="M12 5v14M5 12h14"/>
                                 </svg>
                                 New users
-                            </button>
+                            </a>
                         @elseif ($pageType === 'gallery')
                             <button type="button"
                                     id="galleryCreateButton"
@@ -175,7 +183,13 @@
                                 </div>
                                 <div>
                                     <label for="article-author" class="text-sm font-medium text-slate-700">Author</label>
-                                    <input id="article-author" class="form-input" type="text" name="author" value="{{ old('author', $article->author) }}">
+                                    <select id="article-author" class="form-input" name="author_id">
+                                        <option value="">Select author</option>
+                                        @foreach ($authorProfiles as $authorOption)
+                                            <option value="{{ $authorOption->id }}" @selected((string) old('author_id', $article->author_id) === (string) $authorOption->id)>{{ $authorOption->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <a href="{{ route('admin.authors') }}" class="mt-1 inline-block text-xs font-medium text-emerald-700 hover:underline">Manage author profiles</a>
                                 </div>
                                 <div>
                                     <label for="article-status" class="text-sm font-medium text-slate-700">Status</label>
@@ -246,6 +260,74 @@
                     @include('admin.partials.articles-panel')
                 @elseif ($pageType === 'advertisements')
                     @include('admin.partials.advertisements-panel')
+                @elseif ($pageType === 'author-edit')
+                    <section class="mt-6 rounded-[20px] bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.04)] sm:p-7">
+                        <form method="POST" action="{{ route('admin.authors.update', $authorProfile->id) }}" enctype="multipart/form-data" class="max-w-2xl space-y-5">
+                            @csrf
+                            <div class="flex items-center gap-4">
+                                <img src="{{ $authorProfile->photo_path ? asset('storage/'.$authorProfile->photo_path) : asset('image/default-author.svg') }}" alt="" class="h-20 w-20 rounded-full border border-slate-200 object-cover shadow-sm">
+                                <div>
+                                    <h2 class="text-lg font-bold text-[#1b2433]">Edit author profile</h2>
+                                    <p class="mt-1 text-sm text-[#51657c]">Upload a new image only if you want to replace the current one.</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="author-name" class="text-sm font-medium text-slate-700">Full name</label>
+                                <input id="author-name" class="form-input" type="text" name="name" value="{{ old('name', $authorProfile->name) }}" maxlength="255" required>
+                            </div>
+                            <div>
+                                <label for="author-photo" class="text-sm font-medium text-slate-700">Profile photo</label>
+                                <input id="author-photo" class="form-input" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+                                <p class="mt-1 text-xs text-slate-500">JPG, PNG, or WebP; maximum 2 MB. Leave empty to keep the current photo.</p>
+                            </div>
+                            <div class="flex gap-3">
+                                <button type="submit" class="rounded-xl bg-[#173b27] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#214d35]">Save author</button>
+                                <a href="{{ route('admin.authors') }}" class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</a>
+                            </div>
+                        </form>
+                    </section>
+                @elseif ($pageType === 'authors')
+                    <div id="authorComposer" class="{{ $errors->any() ? '' : 'hidden' }} mt-6 rounded-[20px] border border-slate-200 bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.05)] sm:p-7">
+                        <h2 class="mb-5 text-lg font-bold text-[#1b2433]">Add author profile</h2>
+                        <form method="POST" action="{{ route('admin.authors.store') }}" enctype="multipart/form-data" class="grid gap-4 sm:grid-cols-2">
+                            @csrf
+                            <div>
+                                <label for="new-author-name" class="text-sm font-medium text-slate-700">Full name</label>
+                                <input id="new-author-name" class="form-input" type="text" name="name" value="{{ old('name') }}" maxlength="255" required>
+                            </div>
+                            <div>
+                                <label for="new-author-photo" class="text-sm font-medium text-slate-700">Profile photo</label>
+                                <input id="new-author-photo" class="form-input" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+                                <p class="mt-1 text-xs text-slate-500">Optional; JPG, PNG, or WebP, maximum 2 MB.</p>
+                            </div>
+                            <div class="flex items-end gap-3 sm:col-span-2">
+                                <button type="submit" class="rounded-xl bg-[#173b27] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#214d35]">Create author</button>
+                                <button type="button" onclick="document.getElementById('authorComposer').classList.add('hidden')" class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                    <section class="mt-6 overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-[0_10px_22px_rgba(19,41,26,0.05)]">
+                        <div class="overflow-x-auto">
+                            <table class="w-full min-w-[620px] text-left text-sm">
+                                <thead class="bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#51657c]">
+                                    <tr><th class="px-5 py-3">Photo</th><th class="px-3 py-3">Full name</th><th class="px-3 py-3">Articles</th><th class="px-5 py-3 text-right">Actions</th></tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    @forelse ($items as $author)
+                                        <tr>
+                                            <td class="px-5 py-3"><img src="{{ $author->photo_path ? asset('storage/'.$author->photo_path) : asset('image/default-author.svg') }}" alt="" class="h-11 w-11 rounded-full border border-slate-200 object-cover shadow-sm"></td>
+                                            <td class="px-3 py-3 font-semibold text-slate-800">{{ $author->name }}</td>
+                                            <td class="px-3 py-3 text-slate-600">{{ $author->news_count }}</td>
+                                            <td class="px-5 py-3 text-right"><a href="{{ route('admin.authors.edit', $author->id) }}" class="font-semibold text-blue-700 hover:underline">Edit</a></td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="4" class="px-5 py-8 text-center text-sm text-slate-500">No author profiles yet.</td></tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                        @include('admin.partials.pagination', ['paginator' => $items, 'ariaLabel' => 'Author profiles pagination'])
+                    </section>
                 @elseif ($pageType === 'categories')
 
                     <div class="mt-6 overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-[0_10px_22px_rgba(19,41,26,0.05)]">

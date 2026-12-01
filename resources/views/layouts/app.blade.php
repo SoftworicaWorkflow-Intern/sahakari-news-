@@ -4,7 +4,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="{{ $siteSlogan ?? 'नेपालको राष्ट्रिय सहकारी तथा वित्तीय समाचार पोर्टल' }}">
-        <link rel="icon" type="image/png" href="{{ asset('image/fev icon.png') }}">
+        <link rel="icon" type="image/png" href="{{ asset('image/fev icon.png') }}?v=20261201-2">
+        <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=20261201-2">
         <title>@yield('title', ($siteName ?? 'सहकारी खबर') . ' | ' . ($siteSlogan ?? 'राष्ट्रिय सहकारी तथा वित्तीय समाचार'))</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,27 +25,14 @@
     </head>
     <body class="bg-[#f8fafc] text-[#0f172a] antialiased transition-colors duration-300 dark:bg-[#0b131e] dark:text-[#f1f5f9]">
 
-        {{-- Top Notification & Info Bar --}}
         @if (! request()->routeIs('admin.*'))
             <div class="border-b border-emerald-900/60 bg-gradient-to-r from-[#0d5c3a] via-[#104b32] to-[#0f2942] text-xs text-slate-200">
                 <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:px-6 lg:px-8">
-                    <div class="flex items-center gap-3">
-                        <span class="text-slate-300">{{ now()->format('l, F j, Y') }}</span>
-                    </div>
-
-                    <div class="flex items-center gap-4">
-                        {{-- Language Indicator --}}
-                        <div class="flex items-center gap-1 rounded bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-slate-200">
-                            <span class="font-bold text-amber-300">नेपाली</span>
-                            <span class="text-slate-400">/</span>
-                            <span class="cursor-pointer text-slate-300 hover:text-white" title="English content available in articles">EN</span>
-                        </div>
-
-                        <div class="hidden md:flex items-center gap-3 text-slate-300 text-[11px]">
-                            <span>{{ $contactPhone ?? '+९७७-०१-५९०१२३४' }}</span>
-                            <span>•</span>
-                            <span>{{ $contactEmail ?? 'contact@sahakarikhabar.com' }}</span>
-                        </div>
+                    <span class="text-slate-300">{{ now()->format('l, F j, Y') }}</span>
+                    <div class="ml-auto hidden items-center justify-end gap-3 text-right text-[11px] text-slate-300 md:flex">
+                        <span>{{ $contactPhone ?? '+९७७-०१-५९०१२३४' }}</span>
+                        <span>•</span>
+                        <span>{{ $contactEmail ?? 'contact@sahakarikhabar.com' }}</span>
                     </div>
                 </div>
             </div>
@@ -53,8 +41,9 @@
             <header class="border-b border-slate-200 bg-white text-slate-900 dark:border-white/10 dark:bg-[#0b1524] dark:text-[#f8fafc]">
                 <div class="mx-auto flex max-w-7xl items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-6 lg:px-8">
                     <a href="{{ route('home') }}" class="group flex min-w-0 items-center">
-                        @php($resolvedSiteLogo = str_starts_with($siteLogo ?? 'image/logo.png', 'http') ? $siteLogo : asset(ltrim($siteLogo ?? 'image/logo.png', '/')))
-                        <img src="{{ $resolvedSiteLogo }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="h-16 w-auto max-w-[380px] object-contain sm:h-20 sm:max-w-[500px] md:h-24 md:max-w-[560px]">
+                        @php($siteLogoPath = $siteLogo ?? 'image/logo.png')
+                        @php($resolvedSiteLogo = str_starts_with($siteLogoPath, 'http') ? $siteLogoPath : asset(ltrim($siteLogoPath, '/')).'?v=20261201-2')
+                        <img src="{{ $resolvedSiteLogo }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="h-14 w-auto max-w-[440px] scale-x-[1.28] scale-y-[0.86] object-contain sm:h-16 sm:max-w-[560px] md:h-20 md:max-w-[680px]">
                     </a>
 
                     <div class="ml-auto flex items-center gap-2 sm:gap-3">
@@ -91,39 +80,39 @@
             {{-- Sticky Main Navigation Bar (Deep Green / Dark Blue Theme) --}}
             <nav class="sticky top-0 z-40 bg-gradient-to-r from-[#0d5c3a] via-[#104b32] to-[#0f2942] text-white shadow-md">
                 <div class="mx-auto flex max-w-7xl items-center gap-3 px-2 sm:px-4 lg:px-6">
-                    <div class="hidden lg:flex min-w-0 flex-1 items-stretch justify-start text-[13px] font-semibold">
+                    <div class="hidden lg:flex min-w-0 flex-1 items-stretch justify-start text-[14px] font-semibold">
                         {{-- 1. Home --}}
-                        <a href="{{ route('home') }}" class="flex items-center gap-1.5 px-2.5 py-2.5 transition hover:bg-white/5 hover:text-amber-300 {{ request()->routeIs('home') ? 'bg-black/25 text-amber-300' : '' }}">
+                        <a href="{{ route('home') }}" class="flex items-center gap-1.5 px-3 py-[13px] transition hover:bg-white/5 hover:text-amber-300 {{ request()->routeIs('home') ? 'bg-black/25 text-amber-300' : '' }}">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                             <span>गृहपृष्ठ</span>
                         </a>
 
                         {{-- 2. मुख्य समाचार --}}
-                        <a href="{{ route('category.show', 'mukhy-samachar') }}" class="px-2.5 py-2.5 transition hover:bg-white/5 hover:text-amber-300 {{ request()->is('category/mukhy-samachar*') ? 'bg-black/25 text-amber-300' : '' }}">
+                        <a href="{{ route('category.show', 'mukhy-samachar') }}" class="px-3 py-[13px] transition hover:bg-white/5 hover:text-amber-300 {{ request()->is('category/mukhy-samachar*') ? 'bg-black/25 text-amber-300' : '' }}">
                             मुख्य समाचार
                         </a>
 
-                        <a href="{{ route('category.show', 'sahakari-samachar') }}" class="px-2.5 py-2.5 transition hover:bg-white/5 hover:text-amber-300 {{ request()->is('category/sahakari-samachar*') ? 'bg-black/25 text-amber-300' : '' }}">
+                        <a href="{{ route('category.show', 'sahakari-samachar') }}" class="px-3 py-[13px] transition hover:bg-white/5 hover:text-amber-300 {{ request()->is('category/sahakari-samachar*') ? 'bg-black/25 text-amber-300' : '' }}">
                             सहकारी समाचार
                         </a>
 
-                        <a href="{{ route('category.show', 'aarthik-samachar') }}" class="px-2.5 py-2.5 transition hover:bg-white/5 hover:text-amber-300 {{ request()->is('category/aarthik-samachar*') ? 'bg-black/25 text-amber-300' : '' }}">
+                        <a href="{{ route('category.show', 'aarthik-samachar') }}" class="px-3 py-[13px] transition hover:bg-white/5 hover:text-amber-300 {{ request()->is('category/aarthik-samachar*') ? 'bg-black/25 text-amber-300' : '' }}">
                             आर्थिक समाचार
                         </a>
 
                         {{-- 5. नीति तथा नियम --}}
-                        <a href="{{ route('category.show', 'sahakari-niti-niyam') }}" class="px-2.5 py-2.5 transition hover:bg-white/5 hover:text-amber-300 {{ request()->is('category/sahakari-niti-niyam*') ? 'bg-black/25 text-amber-300' : '' }}">
+                        <a href="{{ route('category.show', 'sahakari-niti-niyam') }}" class="px-3 py-[13px] transition hover:bg-white/5 hover:text-amber-300 {{ request()->is('category/sahakari-niti-niyam*') ? 'bg-black/25 text-amber-300' : '' }}">
                             नीति तथा नियम
                         </a>
 
                         {{-- 6. सहकारी शिक्षा --}}
-                        <a href="{{ route('category.show', 'sahakari-shiksha') }}" class="px-2.5 py-2.5 transition hover:bg-white/5 hover:text-amber-300 {{ request()->is('category/sahakari-shiksha*') ? 'bg-black/25 text-amber-300' : '' }}">
+                        <a href="{{ route('category.show', 'sahakari-shiksha') }}" class="px-3 py-[13px] transition hover:bg-white/5 hover:text-amber-300 {{ request()->is('category/sahakari-shiksha*') ? 'bg-black/25 text-amber-300' : '' }}">
                             सहकारी शिक्षा
                         </a>
 
                         <div class="group relative">
                             @php($moreActive = request()->is('category/bichar-bishleshan*', 'category/safalta-katha*', 'category/sarkari-suchana*') || request()->routeIs('gallery'))
-                            <button type="button" class="flex h-full items-center gap-1 px-2.5 py-2.5 transition hover:text-amber-300 {{ $moreActive ? 'bg-black/25 text-amber-300' : '' }}" aria-haspopup="true">
+                            <button type="button" class="flex h-full items-center gap-1 px-3 py-[13px] transition hover:text-amber-300 {{ $moreActive ? 'bg-black/25 text-amber-300' : '' }}" aria-haspopup="true">
                                 <span>थप विषयहरू</span>
                                 <svg class="h-3 w-3 transition-transform group-hover:rotate-180" viewBox="0 0 20 20" fill="currentColor"><path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.09 1.03l-4.25 4.5a.75.75 0 0 1-1.09 0l-4.25-4.5a.75.75 0 0 1 .02-1.05Z"/></svg>
                             </button>
@@ -136,17 +125,17 @@
                         </div>
 
                         {{-- 11. हाम्रो बारेमा --}}
-                        <a href="{{ route('about') }}" class="px-2.5 py-2.5 transition hover:bg-white/5 hover:text-amber-300 {{ request()->routeIs('about') ? 'bg-black/25 text-amber-300' : '' }}">
+                        <a href="{{ route('about') }}" class="px-3 py-[13px] transition hover:bg-white/5 hover:text-amber-300 {{ request()->routeIs('about') ? 'bg-black/25 text-amber-300' : '' }}">
                             हाम्रो बारेमा
                         </a>
 
                         {{-- 12. सम्पर्क --}}
-                        <a href="{{ route('contact') }}" class="px-2.5 py-2.5 transition hover:bg-white/5 hover:text-amber-300 {{ request()->routeIs('contact') ? 'bg-black/25 text-amber-300' : '' }}">
+                        <a href="{{ route('contact') }}" class="px-3 py-[13px] transition hover:bg-white/5 hover:text-amber-300 {{ request()->routeIs('contact') ? 'bg-black/25 text-amber-300' : '' }}">
                             सम्पर्क
                         </a>
                     </div>
 
-                    <div class="ml-auto hidden items-center gap-2 py-1.5 lg:flex">
+                    <div class="ml-auto hidden shrink-0 items-center justify-end gap-2 py-1.5 lg:flex">
                         <form action="{{ route('search') }}" method="GET" class="flex items-center">
                             <label for="header-search" class="sr-only">समाचार खोज्नुहोस्</label>
                             <div class="flex h-8 items-center rounded-full bg-white/10 pl-2.5 pr-1">

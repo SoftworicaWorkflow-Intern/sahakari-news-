@@ -16,9 +16,9 @@
             $heroSlides->push($heroPad[$heroSlides->count()]);
         }
         $heroImages = [
-            asset('image/hero-sahakari-building.png'),
-            asset('image/hero-cooperative-finance.jpg'),
-            asset('image/hero-cooperative-savings.jpg'),
+            asset('image/hero-cooperative-society.png'),
+            asset('image/hero-cooperative-meeting.png'),
+            asset('image/hero-cooperative-office.png'),
         ];
     @endphp
 
@@ -131,8 +131,6 @@
                         <img src="{{ $featured['image'] }}" alt="{{ $featured['title'] }}" class="aspect-[16/9] h-auto w-full object-cover transition duration-300 group-hover:scale-[1.02]">
                         <div class="absolute right-4 top-4 flex items-center gap-2 rounded-full bg-[#1b2b1a]/70 px-3 py-1 text-xs text-white backdrop-blur-sm">
                             <span>{{ $featured['reading_time'] }}</span>
-                            <span>•</span>
-                            <span>{{ number_format((int) $featured['views']) }} views</span>
                         </div>
                         <span class="absolute left-4 top-4 rounded-full bg-[#0d5c3a] px-3 py-1 text-xs font-bold text-white shadow">
                             {{ $featured['category'] }}
@@ -142,8 +140,8 @@
                         <h2 class="font-display text-2xl font-bold leading-snug text-[#0f172a] dark:text-white sm:text-3xl">
                             <a href="{{ route('news.show', $featured['slug']) }}" class="transition hover:text-emerald-700 dark:hover:text-emerald-400">{{ $featured['title'] }}</a>
                         </h2>
-                        <div class="mt-6 flex items-center justify-between border-t border-slate-200 pt-5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-                            <span>{{ $featured['author'] }}</span>
+                        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+                            @include('partials.author-byline', ['authorName' => $featured['author'], 'authorPhotoUrl' => $featured['author_photo'] ?? null])
                             <span>{{ $featured['published_at'] }}</span>
                         </div>
                     </div>
@@ -157,8 +155,6 @@
                             <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="aspect-[16/10] h-auto w-full rounded-xl object-cover sm:aspect-auto sm:h-28">
                             <div class="absolute right-4 top-4 flex items-center gap-2 rounded-full bg-[#1b2b1a]/70 px-2.5 py-1 text-[11px] text-white backdrop-blur-sm">
                                 <span>{{ $item['reading_time'] }}</span>
-                                <span>•</span>
-                                <span>{{ number_format((int) $item['views']) }}</span>
                             </div>
                         </div>
                         <div class="min-w-0 flex flex-1 flex-col justify-between">
@@ -168,8 +164,8 @@
                                     <a href="{{ route('news.show', $item['slug']) }}" class="transition hover:text-[#2E7D32]">{{ $item['title'] }}</a>
                                 </h3>
                             </div>
-                            <div class="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                                <span>{{ $item['author'] }}</span>
+                            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                                @include('partials.author-byline', ['authorName' => $item['author'], 'authorPhotoUrl' => $item['author_photo'] ?? null, 'size' => 'compact'])
                                 <span>{{ $item['published_at'] }}</span>
                             </div>
                         </div>
@@ -205,8 +201,8 @@
                             <a href="{{ route('news.show', $item['slug']) }}" class="hover:text-[#0d5c3a]">{{ $item['title'] }}</a>
                         </h3>
                         <p class="mt-2 text-xs text-slate-600 dark:text-slate-300 line-clamp-2">{!! e($item['excerpt'] ?? '') !!}</p>
-                        <div class="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-                            <span>{{ $item['author'] }}</span>
+                        <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+                            @include('partials.author-byline', ['authorName' => $item['author'], 'authorPhotoUrl' => $item['author_photo'] ?? null, 'size' => 'compact'])
                             <span>{{ $item['published_at'] }}</span>
                         </div>
                     </div>
@@ -275,6 +271,9 @@
                         <a href="{{ route('news.show', $item['slug']) }}" aria-label="Open story: {{ $item['title'] }}" class="absolute inset-0 z-10"></a>
                         {{ $item['title'] }}
                     </h3>
+                    <div class="relative mt-3 text-xs">
+                        @include('partials.author-byline', ['authorName' => $item['author'], 'authorPhotoUrl' => $item['author_photo'] ?? null, 'size' => 'compact'])
+                    </div>
                 </article>
             @endforeach
         </div>
@@ -320,6 +319,7 @@
                                     <a href="{{ route('news.show', $item['slug']) }}" class="hover:text-emerald-700 dark:text-slate-100">{{ $item['title'] }}</a>
                                 </h4>
                                 <span class="text-[11px] text-slate-500">{{ $item['date'] }}</span>
+                                <div class="mt-2 text-[11px]">@include('partials.author-byline', ['authorName' => $item['author'], 'authorPhotoUrl' => $item['author_photo'] ?? null, 'size' => 'compact'])</div>
                             </div>
                         </div>
                     @endforeach
@@ -344,6 +344,7 @@
                                     <a href="{{ route('news.show', $item['slug']) }}" class="hover:text-blue-700 dark:text-slate-100">{{ $item['title'] }}</a>
                                 </h4>
                                 <span class="text-[11px] text-slate-500">{{ $item['date'] }}</span>
+                                <div class="mt-2 text-[11px]">@include('partials.author-byline', ['authorName' => $item['author'], 'authorPhotoUrl' => $item['author_photo'] ?? null, 'size' => 'compact'])</div>
                             </div>
                         </div>
                     @endforeach
@@ -360,6 +361,7 @@
                         <a href="{{ route('news.show', $item['slug']) }}" class="hover:text-emerald-700 dark:text-white">{{ $item['title'] }}</a>
                     </h4>
                     <p class="mt-2 text-xs text-slate-500 line-clamp-2">{!! e($item['excerpt'] ?? '') !!}</p>
+                    <div class="mt-3 text-xs">@include('partials.author-byline', ['authorName' => $item['author'], 'authorPhotoUrl' => $item['author_photo'] ?? null, 'size' => 'compact'])</div>
                 </article>
             @endforeach
         </div>

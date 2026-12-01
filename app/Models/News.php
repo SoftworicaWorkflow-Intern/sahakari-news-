@@ -18,6 +18,7 @@ class News extends Model
         'excerpt_en',
         'content',
         'category_id',
+        'author_id',
         'status',
         'image_url',
         'media_type',
@@ -42,6 +43,11 @@ class News extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function authorProfile(): BelongsTo
+    {
+        return $this->belongsTo(Author::class, 'author_id');
     }
 
     public function comments(): HasMany

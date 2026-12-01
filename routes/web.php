@@ -193,6 +193,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/categories/{id}/update', [PageController::class, 'updateCategory'])->name('admin.categories.update');
     Route::post('/admin/categories/{id}/delete', [PageController::class, 'deleteCategory'])->name('admin.categories.delete');
 
+    Route::get('/admin/authors', [PageController::class, 'adminAuthors'])->name('admin.authors');
+    Route::post('/admin/authors', [PageController::class, 'storeAuthor'])->name('admin.authors.store');
+    Route::get('/admin/authors/{id}/edit', [PageController::class, 'editAuthor'])->name('admin.authors.edit');
+    Route::post('/admin/authors/{id}/update', [PageController::class, 'updateAuthor'])->name('admin.authors.update');
+
     Route::get('/admin/gallery', [PageController::class, 'adminGallery'])->name('admin.gallery');
     Route::post('/admin/gallery', [PageController::class, 'storeGallery'])->name('admin.gallery.store');
     Route::post('/admin/gallery/{id}/delete', [PageController::class, 'deleteGallery'])->name('admin.gallery.delete');

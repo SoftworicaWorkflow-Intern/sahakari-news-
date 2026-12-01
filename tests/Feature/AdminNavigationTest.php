@@ -65,6 +65,7 @@ class AdminNavigationTest extends TestCase
 
         $subpages = [
             '/admin/articles',
+            '/admin/authors',
             '/admin/categories',
             '/admin/gallery',
             '/admin/users',

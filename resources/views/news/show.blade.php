@@ -36,7 +36,7 @@
 
                     <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-slate-200 py-3.5 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
                         <div class="flex items-center gap-3">
-                            <span class="font-bold text-slate-900 dark:text-white">✍️ {{ $article['author'] }}</span>
+                            @include('partials.author-byline', ['authorName' => $article['author'], 'authorPhotoUrl' => $article['author_photo'] ?? null])
                             @if (! empty($article['reporter']))
                                 <span>({{ $article['reporter'] }})</span>
                             @endif
@@ -45,8 +45,6 @@
                             <span>📅 {{ $article['date'] }}</span>
                             <span>•</span>
                             <span>⏱️ {{ $article['reading_time'] }} पढ्ने समय</span>
-                            <span>•</span>
-                            <span class="font-bold text-emerald-600 dark:text-emerald-400">👁️ {{ $article['views'] }} views</span>
                         </div>
                     </div>
                 </header>
@@ -170,6 +168,7 @@
                                     <h4 class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-700 line-clamp-2">
                                         <a href="{{ route('news.show', $rItem['slug']) }}">{{ $rItem['title'] }}</a>
                                     </h4>
+                                    <div class="mt-2 text-[10px]">@include('partials.author-byline', ['authorName' => $rItem['author'], 'authorPhotoUrl' => $rItem['author_photo'] ?? null, 'size' => 'compact'])</div>
                                     <span class="mt-1 block text-[10px] text-slate-500">📅 {{ $rItem['date'] }}</span>
                                 </div>
                             </div>
@@ -191,7 +190,6 @@
                                     <h3 class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-700 line-clamp-2">
                                         <a href="{{ route('news.show', $mItem['slug']) }}">{{ $mItem['title'] }}</a>
                                     </h3>
-                                    <span class="text-[10px] text-slate-400">👁️ {{ $mItem['views'] }} views</span>
                                 </div>
                             </div>
                         @endforeach

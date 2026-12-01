@@ -19,6 +19,7 @@ class SearchAndAdvertisementLayoutTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('चितवनमा कोसी नदा क्षेत्रमा बाघको बसाइँ बढ्यो');
         $response->assertDontSee('कुनै परिणाम फेला परेन');
+        $response->assertDontSee('views', false);
     }
 
     public function test_search_selects_the_requested_category(): void
@@ -105,9 +106,9 @@ class SearchAndAdvertisementLayoutTest extends TestCase
         $response->assertSee('aria-label="Show hero image 1"', false)
             ->assertSee('aria-label="Show hero image 2"', false)
             ->assertSee('aria-label="Show hero image 3"', false)
-            ->assertSee('src="'.asset('image/hero-sahakari-building.png').'"', false)
-            ->assertSee('src="'.asset('image/hero-cooperative-finance.jpg').'"', false)
-            ->assertSee('src="'.asset('image/hero-cooperative-savings.jpg').'"', false)
+            ->assertSee('src="'.asset('image/hero-cooperative-society.png').'"', false)
+            ->assertSee('src="'.asset('image/hero-cooperative-meeting.png').'"', false)
+            ->assertSee('src="'.asset('image/hero-cooperative-office.png').'"', false)
             ->assertSee('prefers-reduced-motion: reduce', false);
 
         $this->assertSame(3, substr_count($html, '<div data-hero-slide'));
@@ -160,16 +161,16 @@ class SearchAndAdvertisementLayoutTest extends TestCase
         $this->assertStringNotContainsString("{{ \$featured['excerpt'] }}", $view);
     }
 
-    public function test_home_card_stats_are_positioned_at_top_right_of_images(): void
+    public function test_home_news_cards_hide_view_counts_and_keep_reading_times(): void
     {
-        $view = file_get_contents(base_path('resources/views/home.blade.php'));
-
-        $this->assertNotFalse($view);
-        $this->assertSame(2, substr_count($view, 'absolute right-4 top-4 flex items-center gap-2'));
-        $this->assertStringContainsString("{{ \$featured['reading_time'] }}", $view);
-        $this->assertStringContainsString("number_format((int) \$featured['views'])", $view);
-        $this->assertStringContainsString("{{ \$item['reading_time'] }}", $view);
-        $this->assertStringContainsString("number_format((int) \$item['views'])", $view);
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('५ मिनेट')
+            ->assertDontSee('views', false)
+            ->assertDontSee('4,520', false)
+            ->assertDontSee('3,890', false)
+            ->assertDontSee('3,120', false)
+            ->assertDontSee('2,640', false);
     }
 
     public function test_non_home_pages_do_not_show_breaking_news_ticker(): void

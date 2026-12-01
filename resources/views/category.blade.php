@@ -37,11 +37,11 @@
                     </div>
                     <div class="mt-3 flex items-center justify-between text-[11px] text-slate-500">
                         <span>📅 {{ $article['date'] }}</span>
-                        <span>✍️ {{ $article['author'] }}</span>
                     </div>
                     <h3 class="mt-2 font-display text-base font-bold leading-snug text-slate-900 dark:text-white group-hover:text-emerald-700 transition line-clamp-2">
                         <a href="{{ route('news.show', $article['slug']) }}">{{ $article['title'] }}</a>
                     </h3>
+                    <div class="mt-3 text-xs">@include('partials.author-byline', ['authorName' => $article['author'], 'authorPhotoUrl' => $article['author_photo'] ?? null, 'size' => 'compact'])</div>
                     <p class="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">
                         {{ $article['excerpt'] }}
                     </p>
