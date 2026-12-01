@@ -307,21 +307,41 @@
                         </form>
                     </div>
                     <section class="mt-6 overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-[0_10px_22px_rgba(19,41,26,0.05)]">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                            <div>
+                                <h2 class="text-sm font-bold text-[#1b2433]">Author profiles</h2>
+                                <p class="mt-0.5 text-xs text-slate-500">Manage names and profile photos used on news articles.</p>
+                            </div>
+                            <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">{{ number_format($items->total()) }} authors</span>
+                        </div>
                         <div class="overflow-x-auto">
                             <table class="w-full min-w-[620px] text-left text-sm">
-                                <thead class="bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#51657c]">
-                                    <tr><th class="px-5 py-3">Photo</th><th class="px-3 py-3">Full name</th><th class="px-3 py-3">Articles</th><th class="px-5 py-3 text-right">Actions</th></tr>
+                                <thead class="border-b border-slate-200 bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#51657c]">
+                                    <tr><th scope="col" class="px-5 py-3.5">Author</th><th scope="col" class="px-3 py-3.5">Articles</th><th scope="col" class="px-5 py-3.5 text-right">Actions</th></tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
                                     @forelse ($items as $author)
-                                        <tr>
-                                            <td class="px-5 py-3"><img src="{{ $author->photo_path ? asset('storage/'.$author->photo_path) : asset('image/default-author.svg') }}" alt="" class="h-11 w-11 rounded-full border border-slate-200 object-cover shadow-sm"></td>
-                                            <td class="px-3 py-3 font-semibold text-slate-800">{{ $author->name }}</td>
-                                            <td class="px-3 py-3 text-slate-600">{{ $author->news_count }}</td>
-                                            <td class="px-5 py-3 text-right"><a href="{{ route('admin.authors.edit', $author->id) }}" class="font-semibold text-blue-700 hover:underline">Edit</a></td>
+                                        <tr class="transition hover:bg-slate-50/80">
+                                            <td class="px-5 py-3.5">
+                                                <div class="flex items-center gap-3">
+                                                    <img src="{{ $author->photo_path ? asset('storage/'.$author->photo_path) : asset('image/default-author.svg') }}" alt="{{ $author->name }}" class="h-11 w-11 rounded-full border border-slate-200 bg-slate-100 object-cover shadow-sm">
+                                                    <span class="font-semibold text-slate-800">{{ $author->name }}</span>
+                                                </div>
+                                            </td>
+                                            <td class="px-3 py-3.5">
+                                                <span class="inline-flex min-w-8 justify-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-700">{{ $author->news_count }}</span>
+                                            </td>
+                                            <td class="px-5 py-3.5 text-right">
+                                                <x-admin.action-menu :menu-id="'author-menu-'.$author->id" :label="$author->name">
+                                                    <a href="{{ route('admin.authors.edit', $author->id) }}" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50">
+                                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                                        Edit
+                                                    </a>
+                                                </x-admin.action-menu>
+                                            </td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="4" class="px-5 py-8 text-center text-sm text-slate-500">No author profiles yet.</td></tr>
+                                        <tr><td colspan="3" class="px-5 py-10 text-center text-sm text-slate-500">No author profiles yet. Add an author to connect profiles to news articles.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -424,15 +444,17 @@
                                             </div>
                                         </td>
                                         <td class="px-3 py-3 text-slate-600">{{ $loop->iteration + ($items->currentPage() - 1) * $items->perPage() }}</td>
-                                        <td class="px-3 py-3">
-                                            <div class="flex items-center gap-2">
-                                                <a href="{{ route('admin.categories.edit', $categoryId) }}" class="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-[#1E4FA3] transition hover:bg-[#eef5ff]">
-                                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Edit
+                                        <td class="px-3 py-3 text-right">
+                                            <x-admin.action-menu :menu-id="'category-menu-'.$categoryId" :label="$categoryName">
+                                                <a href="{{ route('admin.categories.edit', $categoryId) }}" class="flex w-full items-center gap-2 border-b border-slate-100 px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50">
+                                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                                    Edit
                                                 </a>
-                                                <button type="button" onclick="openDeleteModal(this.dataset.deleteUrl, this.dataset.deleteName)" data-delete-url="{{ route('admin.categories.delete', $categoryId) }}" data-delete-name="{{ $categoryName }}" class="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50">
-                                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg> Delete
+                                                <button type="button" onclick="openDeleteModal(this.dataset.deleteUrl, this.dataset.deleteName)" data-delete-url="{{ route('admin.categories.delete', $categoryId) }}" data-delete-name="{{ $categoryName }}" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 transition hover:bg-red-50">
+                                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                                    Delete
                                                 </button>
-                                            </div>
+                                            </x-admin.action-menu>
                                         </td>
                                     </tr>
                                     @empty
@@ -791,7 +813,7 @@
                                         <th scope="col" class="px-3 py-3.5">Role</th>
                                         <th scope="col" class="px-3 py-3.5">Joined</th>
                                         <th scope="col" class="px-3 py-3.5">Last login</th>
-                                        <th scope="col" class="px-3 py-3.5 text-right">Action</th>
+                                        <th scope="col" class="px-3 py-3.5 text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100 text-sm">
@@ -801,6 +823,8 @@
                                             $userEmail = is_object($user) ? $user->email : ($user['email'] ?? '');
                                             $userRole = is_object($user) ? ($user->role ?? 'Reporter') : ($user['role'] ?? 'Reporter');
                                             $userPhoto = 'https://ui-avatars.com/api/?name=' . urlencode($userName) . '&background=random';
+                                            $userJoined = is_object($user) ? ($user->created_at?->format('M d, Y') ?? '—') : '—';
+                                            $userLastLogin = is_object($user) ? ($user->last_login_at?->format('M d, Y, h:i A') ?? 'Never') : 'Never';
                                         @endphp
                                         <tr class="align-middle transition hover:bg-[#f8fafc]">
                                             <td class="px-5 py-3">
@@ -814,28 +838,33 @@
                                             <td class="px-3 py-3">
                                                 <span class="font-medium text-slate-700">{{ ucfirst($userRole) }}</span>
                                             </td>
-                                            <td class="px-3 py-3 text-slate-600">{{ is_object($user) ? ($user->created_at?->format('M d, Y') ?? '—') : '—' }}</td>
-                                            <td class="px-3 py-3 text-slate-600">{{ is_object($user) ? ($user->last_login_at?->format('M d, Y, h:i A') ?? 'Never') : 'Never' }}</td>
+                                            <td class="px-3 py-3 text-slate-600">{{ $userJoined }}</td>
+                                            <td class="px-3 py-3 text-slate-600">{{ $userLastLogin }}</td>
                                             <td class="px-3 py-3 text-right">
-                                                <div class="flex items-center justify-end gap-3">
-                                                    <button type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800">
-                                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                                                        View
+                                                <x-admin.action-menu :menu-id="'user-menu-'.(is_object($user) ? $user->id : $loop->index)" :label="$userName">
+                                                    <button
+                                                        type="button"
+                                                        data-user-name="{{ $userName }}"
+                                                        data-user-email="{{ $userEmail }}"
+                                                        data-user-role="{{ ucfirst($userRole) }}"
+                                                        data-user-joined="{{ $userJoined }}"
+                                                        data-user-last-login="{{ $userLastLogin }}"
+                                                        onclick="openUserDetailsModal(this)"
+                                                        class="flex w-full items-center gap-2 border-b border-slate-100 px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50"
+                                                    >
+                                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                                        View details
                                                     </button>
-                                                    <button type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800">
-                                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
-                                                        Edit
-                                                    </button>
-                                                    <button type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-800">
-                                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6"/></svg>
-                                                        Delete
-                                                    </button>
-                                                </div>
+                                                    <a href="{{ route('admin.settings.admins') }}" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50">
+                                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6m3-3h-6"/></svg>
+                                                        Manage staff accounts
+                                                    </a>
+                                                </x-admin.action-menu>
                                             </td>
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="7" class="px-5 py-8 text-center text-sm text-slate-500">No users yet.</td>
+                                            <td colspan="8" class="px-5 py-8 text-center text-sm text-slate-500">No users yet.</td>
                                         </tr>
                                     @endforelse
                                 </tbody>
@@ -916,6 +945,23 @@
                                 </nav>
                             </div>
                         </div>
+                    </div>
+                    <div id="adminUserDetailsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true" aria-labelledby="adminUserDetailsTitle" onclick="closeUserDetailsModal()">
+                        <section class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl" onclick="event.stopPropagation()">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">Registered account</p>
+                                    <h2 id="adminUserDetailsTitle" class="mt-1 text-lg font-bold text-slate-900">User details</h2>
+                                </div>
+                                <button type="button" onclick="closeUserDetailsModal()" aria-label="Close user details" class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50">&times;</button>
+                            </div>
+                            <dl class="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+                                <div><dt class="text-slate-500">Email</dt><dd id="adminUserDetailsEmail" class="mt-1 break-all font-medium text-slate-900"></dd></div>
+                                <div><dt class="text-slate-500">Role</dt><dd id="adminUserDetailsRole" class="mt-1 font-medium text-slate-900"></dd></div>
+                                <div><dt class="text-slate-500">Registered</dt><dd id="adminUserDetailsJoined" class="mt-1 font-medium text-slate-900"></dd></div>
+                                <div><dt class="text-slate-500">Last login</dt><dd id="adminUserDetailsLastLogin" class="mt-1 font-medium text-slate-900"></dd></div>
+                            </dl>
+                        </section>
                     </div>
                 @elseif ($pageType === 'reports')
                     <div class="mt-6 grid gap-6 xl:grid-cols-[1.45fr_0.75fr]">
@@ -1156,19 +1202,23 @@
                                             <td class="px-4 py-3 text-xs text-slate-500">
                                                 {{ $c->created_at?->format('M d, Y') }}
                                             </td>
-                                            <td class="px-4 py-3 text-right space-x-2">
-                                                <form method="POST" action="{{ route('admin.comments.approval', $c->id) }}" class="inline">
-                                                    @csrf
-                                                    <button type="submit" class="text-xs font-bold text-emerald-600 hover:underline">
-                                                        {{ $c->is_approved ? 'Unapprove' : 'Approve' }}
-                                                    </button>
-                                                </form>
-                                                <form method="POST" action="{{ route('admin.comments.delete', $c->id) }}" class="inline" onsubmit="return confirm('Are you sure you want to delete this comment?');">
-                                                    @csrf
-                                                    <button type="submit" class="text-xs font-bold text-red-600 hover:underline">
-                                                        Delete
-                                                    </button>
-                                                </form>
+                                            <td class="px-4 py-3 text-right">
+                                                <x-admin.action-menu :menu-id="'comment-menu-'.$c->id" :label="$c->name">
+                                                    <form method="POST" action="{{ route('admin.comments.approval', $c->id) }}">
+                                                        @csrf
+                                                        <button type="submit" class="flex w-full items-center gap-2 border-b border-slate-100 px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50">
+                                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                                                            {{ $c->is_approved ? 'Unapprove' : 'Approve' }}
+                                                        </button>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('admin.comments.delete', $c->id) }}" onsubmit="return confirm('Are you sure you want to delete this comment?');">
+                                                        @csrf
+                                                        <button type="submit" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 transition hover:bg-red-50">
+                                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                                            Delete
+                                                        </button>
+                                                    </form>
+                                                </x-admin.action-menu>
                                             </td>
                                         </tr>
                                     @empty
@@ -1557,7 +1607,10 @@
         }
 
         function closeArticleViewModal() {
-            document.getElementById('articleViewModal').style.display = 'none';
+            const modal = document.getElementById('articleViewModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
         }
 
         function openDeleteModal(actionUrl, itemName) {
@@ -1565,6 +1618,104 @@
             document.getElementById('deleteItemName').textContent = itemName;
             document.getElementById('deleteConfirmModal').style.display = 'flex';
         }
+
+        function openUserDetailsModal(trigger) {
+            document.getElementById('adminUserDetailsTitle').textContent = trigger.dataset.userName || 'User details';
+            document.getElementById('adminUserDetailsEmail').textContent = trigger.dataset.userEmail || '—';
+            document.getElementById('adminUserDetailsRole').textContent = trigger.dataset.userRole || '—';
+            document.getElementById('adminUserDetailsJoined').textContent = trigger.dataset.userJoined || '—';
+            document.getElementById('adminUserDetailsLastLogin').textContent = trigger.dataset.userLastLogin || 'Never';
+            document.getElementById('adminUserDetailsModal').style.display = 'flex';
+        }
+
+        function closeUserDetailsModal() {
+            const modal = document.getElementById('adminUserDetailsModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        (function () {
+            const triggers = document.querySelectorAll('[data-admin-action-trigger]');
+
+            function closeMenu(menu) {
+                menu.classList.add('hidden');
+                if (menu.actionTrigger) {
+                    menu.actionTrigger.setAttribute('aria-expanded', 'false');
+                }
+            }
+
+            function closeAllMenus(exceptMenu) {
+                document.querySelectorAll('.admin-action-menu').forEach((menu) => {
+                    if (menu !== exceptMenu) {
+                        closeMenu(menu);
+                    }
+                });
+            }
+
+            function placeMenu(menu, trigger) {
+                const triggerRect = trigger.getBoundingClientRect();
+                const menuHeight = menu.offsetHeight;
+                const menuWidth = menu.offsetWidth;
+                const top = window.innerHeight - triggerRect.bottom < menuHeight + 8 && triggerRect.top > menuHeight
+                    ? triggerRect.top - menuHeight - 8
+                    : triggerRect.bottom + 8;
+                const left = Math.max(8, Math.min(triggerRect.right - menuWidth, window.innerWidth - menuWidth - 8));
+
+                menu.style.top = `${top}px`;
+                menu.style.left = `${left}px`;
+            }
+
+            triggers.forEach((trigger) => {
+                const menu = document.getElementById(trigger.dataset.target);
+                if (!menu) {
+                    return;
+                }
+
+                menu.actionTrigger = trigger;
+                menu.addEventListener('click', (event) => {
+                    if (event.target.closest('a, button')) {
+                        closeMenu(menu);
+                    }
+                });
+
+                trigger.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    const isOpen = !menu.classList.contains('hidden');
+                    closeAllMenus(menu);
+
+                    if (isOpen) {
+                        closeMenu(menu);
+                        return;
+                    }
+
+                    document.body.appendChild(menu);
+                    menu.classList.remove('hidden');
+                    trigger.setAttribute('aria-expanded', 'true');
+                    placeMenu(menu, trigger);
+                    menu.querySelector('a[href], button:not([disabled])')?.focus();
+                });
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!event.target.closest('[data-admin-action-trigger], .admin-action-menu')) {
+                    closeAllMenus();
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    const openMenu = Array.from(document.querySelectorAll('.admin-action-menu')).find((menu) => !menu.classList.contains('hidden'));
+                    const trigger = openMenu?.actionTrigger;
+                    closeAllMenus();
+                    trigger?.focus();
+                }
+            });
+
+            window.addEventListener('resize', () => closeAllMenus());
+            window.addEventListener('scroll', () => closeAllMenus(), true);
+        })();
+
         function closeDeleteModal() {
             document.getElementById('deleteConfirmModal').style.display = 'none';
         }
@@ -1572,6 +1723,7 @@
             if (e.key === 'Escape') {
                 closeDeleteModal();
                 closeArticleViewModal();
+                closeUserDetailsModal();
             }
         });
     </script>

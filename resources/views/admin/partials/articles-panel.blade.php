@@ -289,8 +289,8 @@
 
                         <td data-column="views" class="whitespace-nowrap px-3 py-3 text-sm tabular-nums text-slate-600">{{ number_format((int) $articleViews) }}</td>
 
-                        <td class="px-3 py-3">
-                            <div class="flex flex-wrap items-center gap-1">
+                        <td class="px-3 py-3 text-right">
+                            <x-admin.action-menu :menu-id="'article-menu-'.$articleId" :label="$articleTitle">
                                 <button type="button"
                                     onclick="openArticleViewModal(this)"
                                     data-article-title="{{ $articleTitle }}"
@@ -302,17 +302,17 @@
                                     data-article-date="{{ $articleDate }}"
                                     data-article-views="{{ number_format((int) $articleViews) }}"
                                     data-article-read-time="{{ $articleReadTime }}"
-                                        data-article-url="{{ route('news.show', $articleSlug) }}"
-                                        class="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-[#1E4FA3] transition hover:bg-[#eef5ff]">
-                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    data-article-url="{{ route('news.show', $articleSlug) }}"
+                                    class="flex w-full items-center gap-2 border-b border-slate-100 px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
                                     </svg>
                                     View
                                 </button>
 
                                 <a href="{{ route('admin.articles.edit', $articleId) }}"
-                                        class="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-[#1E4FA3] transition hover:bg-[#eef5ff]">
-                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    class="flex w-full items-center gap-2 border-b border-slate-100 px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
                                     </svg>
                                     Edit
@@ -322,13 +322,13 @@
                                     onclick="openDeleteModal(this.dataset.deleteUrl, this.dataset.deleteName)"
                                     data-delete-url="{{ route('admin.articles.delete', $articleId) }}"
                                     data-delete-name="{{ $articleTitle }}"
-                                        class="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50">
-                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 transition hover:bg-red-50">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>
                                     </svg>
                                     Delete
                                 </button>
-                            </div>
+                            </x-admin.action-menu>
                         </td>
                     </tr>
 

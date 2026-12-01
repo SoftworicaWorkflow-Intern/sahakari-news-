@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Advertisement;
+use App\Models\ArticleComment;
+use App\Models\Author;
 use App\Models\Category;
 use App\Models\News;
 use App\Models\SiteSetting;
@@ -424,7 +426,9 @@ class AdminSectionManagementTest extends TestCase
             ->assertSee('name="media"', false)
             ->assertSee('id="galleryComposer"', false)
             ->assertSee('id="mediaPreviewModal"', false)
-            ->assertSee('data-preview-url', false);
+            ->assertSee('data-preview-url', false)
+            ->assertSee('data-admin-action-trigger', false)
+            ->assertSee('Open actions for Canopy photo');
     }
 
     public function test_gallery_media_can_be_filtered_by_type(): void
@@ -611,7 +615,43 @@ class AdminSectionManagementTest extends TestCase
             ->assertSee('admin@vankokhabar.com')
             ->assertSee('Joined')
             ->assertSee('Last login')
-            ->assertSee('href="'.route('admin.settings.admins').'"', false);
+            ->assertSee('href="'.route('admin.settings.admins').'"', false)
+            ->assertSee('data-admin-action-trigger', false)
+            ->assertSee('id="adminUserDetailsModal"', false)
+            ->assertSee('View details');
+    }
+
+    public function test_authors_page_shows_clean_profile_list_and_edit_action_menu(): void
+    {
+        $author = Author::create(['name' => 'Test Author']);
+
+        $this->actingAs($this->admin())
+            ->get('/admin/authors')
+            ->assertOk()
+            ->assertSee('Author profiles')
+            ->assertSee('Test Author')
+            ->assertSee('data-admin-action-trigger', false)
+            ->assertSee('Open actions for Test Author')
+            ->assertSee(route('admin.authors.edit', $author->id), false);
+    }
+
+    public function test_comments_page_uses_action_menu_for_moderation_and_deletion(): void
+    {
+        $comment = ArticleComment::create([
+            'article_slug' => 'example-story',
+            'name' => 'Reader Example',
+            'email' => 'reader@example.com',
+            'body' => 'A reader comment.',
+            'is_approved' => false,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->get('/admin/comments')
+            ->assertOk()
+            ->assertSee('data-admin-action-trigger', false)
+            ->assertSee('Open actions for Reader Example')
+            ->assertSee(route('admin.comments.approval', $comment->id), false)
+            ->assertSee(route('admin.comments.delete', $comment->id), false);
     }
 
     public function test_article_list_uses_detail_and_delete_modals_with_separate_edit_route(): void
@@ -624,7 +664,9 @@ class AdminSectionManagementTest extends TestCase
             ->assertSee('articleViewModal', false)
             ->assertSee('deleteConfirmModal', false)
             ->assertSee(route('admin.articles.edit', $article->id), false)
-            ->assertSee('data-article-title="Modal article"', false);
+            ->assertSee('data-article-title="Modal article"', false)
+            ->assertSee('data-admin-action-trigger', false)
+            ->assertSee('Open actions for Modal article');
     }
 
     public function test_category_list_uses_edit_page_and_delete_confirmation_modal(): void
@@ -636,7 +678,9 @@ class AdminSectionManagementTest extends TestCase
             ->assertOk()
             ->assertSee(route('admin.categories.edit', $category->id), false)
             ->assertSee('deleteConfirmModal', false)
-            ->assertSee('data-delete-name="Forest News"', false);
+            ->assertSee('data-delete-name="Forest News"', false)
+            ->assertSee('data-admin-action-trigger', false)
+            ->assertSee('Open actions for Forest News');
     }
 
     public function test_admin_page_shows_last_login_and_admin_creator(): void

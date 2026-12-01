@@ -29,7 +29,37 @@
     <div class="min-h-[380px] overflow-x-auto"><table class="w-full min-w-[900px] border-collapse text-left"><thead><tr class="border-b border-slate-200 bg-[#f8fafc] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#51657c]"><th class="w-12 px-5 py-3.5">#</th><th class="w-20 px-3 py-3.5">Preview</th><th class="px-3 py-3.5">Title</th><th class="px-3 py-3.5">Category</th><th class="px-3 py-3.5">Type</th><th class="px-3 py-3.5">Status</th><th class="px-3 py-3.5">Uploaded</th><th class="px-3 py-3.5">Actions</th></tr></thead><tbody class="divide-y divide-slate-100 text-sm">
         @forelse ($items as $index => $item)
             @php $mediaTitle = $item->title ?: 'Untitled'; $mediaUrl = $item->image_url ?: ''; $mediaType = $item->media_type ?: 'image'; @endphp
-            <tr class="align-middle transition hover:bg-[#f8fafc]"><td class="px-5 py-3 text-sm tabular-nums text-slate-500">{{ ($items->firstItem() ?? 1) + $index }}</td><td class="px-3 py-3"><button type="button" class="relative flex h-11 w-14 items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-xs font-bold uppercase text-slate-400" data-preview-url="{{ $mediaUrl }}" data-preview-type="{{ $mediaType }}" data-preview-title="{{ $mediaTitle }}" onclick="openMediaPreview(this)" aria-label="Preview {{ $mediaTitle }}">@if ($mediaType === 'image' && $mediaUrl)<img src="{{ $mediaUrl }}" alt="" class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()">@endif<span>{{ $mediaType === 'image' ? 'IMG' : strtoupper(substr($mediaType, 0, 3)) }}</span></button></td><td class="px-3 py-3"><div class="max-w-[260px] truncate font-semibold text-[#1b2433]">{{ $mediaTitle }}</div><div class="mt-0.5 max-w-[260px] truncate text-xs text-slate-400">{{ $item->slug }}</div></td><td class="px-3 py-3"><span class="inline-flex whitespace-nowrap rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">{{ $item->category?->name ?? 'Uncategorized' }}</span></td><td class="px-3 py-3 text-slate-600">{{ ucfirst($mediaType) }}</td><td class="px-3 py-3"><span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold {{ $item->status === 'published' ? 'bg-green-50 text-green-700' : ($item->status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500') }}">{{ ucfirst($item->status) }}</span></td><td class="whitespace-nowrap px-3 py-3 text-slate-600">{{ $item->created_at?->format('M d, Y') ?? '—' }}</td><td class="px-3 py-3"><div class="flex flex-wrap gap-1"><button type="button" data-preview-url="{{ $mediaUrl }}" data-preview-type="{{ $mediaType }}" data-preview-title="{{ $mediaTitle }}" onclick="openMediaPreview(this)" class="inline-flex rounded-lg px-2 py-1.5 text-xs font-semibold text-[#1E4FA3]">Preview</button><button type="button" onclick="openDeleteModal('{{ route('admin.gallery.delete', $item->id) }}', '{{ addslashes($mediaTitle) }}')" class="inline-flex rounded-lg px-2 py-1.5 text-xs font-semibold text-red-600">Delete</button></div></td></tr>
+            <tr class="align-middle transition hover:bg-[#f8fafc]">
+                <td class="px-5 py-3 text-sm tabular-nums text-slate-500">{{ ($items->firstItem() ?? 1) + $index }}</td>
+                <td class="px-3 py-3">
+                    <button type="button" class="relative flex h-11 w-14 items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-xs font-bold uppercase text-slate-400" data-preview-url="{{ $mediaUrl }}" data-preview-type="{{ $mediaType }}" data-preview-title="{{ $mediaTitle }}" onclick="openMediaPreview(this)" aria-label="Preview {{ $mediaTitle }}">
+                        @if ($mediaType === 'image' && $mediaUrl)
+                            <img src="{{ $mediaUrl }}" alt="" class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()">
+                        @endif
+                        <span>{{ $mediaType === 'image' ? 'IMG' : strtoupper(substr($mediaType, 0, 3)) }}</span>
+                    </button>
+                </td>
+                <td class="px-3 py-3">
+                    <div class="max-w-[260px] truncate font-semibold text-[#1b2433]">{{ $mediaTitle }}</div>
+                    <div class="mt-0.5 max-w-[260px] truncate text-xs text-slate-400">{{ $item->slug }}</div>
+                </td>
+                <td class="px-3 py-3"><span class="inline-flex whitespace-nowrap rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">{{ $item->category?->name ?? 'Uncategorized' }}</span></td>
+                <td class="px-3 py-3 text-slate-600">{{ ucfirst($mediaType) }}</td>
+                <td class="px-3 py-3"><span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold {{ $item->status === 'published' ? 'bg-green-50 text-green-700' : ($item->status === 'pending' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500') }}">{{ ucfirst($item->status) }}</span></td>
+                <td class="whitespace-nowrap px-3 py-3 text-slate-600">{{ $item->created_at?->format('M d, Y') ?? '—' }}</td>
+                <td class="px-3 py-3 text-right">
+                    <x-admin.action-menu :menu-id="'media-menu-'.$item->id" :label="$mediaTitle">
+                        <button type="button" data-preview-url="{{ $mediaUrl }}" data-preview-type="{{ $mediaType }}" data-preview-title="{{ $mediaTitle }}" onclick="openMediaPreview(this)" class="flex w-full items-center gap-2 border-b border-slate-100 px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            Preview
+                        </button>
+                        <button type="button" onclick="openDeleteModal(this.dataset.deleteUrl, this.dataset.deleteName)" data-delete-url="{{ route('admin.gallery.delete', $item->id) }}" data-delete-name="{{ $mediaTitle }}" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 transition hover:bg-red-50">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                            Delete
+                        </button>
+                    </x-admin.action-menu>
+                </td>
+            </tr>
         @empty
             <tr><td colspan="8" class="px-5 py-12 text-center text-sm text-slate-500">{{ $activeFilters ? 'No media matches your filter.' : 'No media yet.' }}</td></tr>
         @endforelse
