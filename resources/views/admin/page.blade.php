@@ -95,7 +95,7 @@
                             <button type="button"
                                     onclick="toggleArticleComposer()"
                                     aria-controls="articleComposer"
-                                    class="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-red-600/20 transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300">
+                                    class="inline-flex items-center gap-2 rounded-xl bg-[#0d5c3a] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#09472c] focus:outline-none focus:ring-2 focus:ring-emerald-300">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                                     <path d="M12 5v14M5 12h14"/>
                                 </svg>

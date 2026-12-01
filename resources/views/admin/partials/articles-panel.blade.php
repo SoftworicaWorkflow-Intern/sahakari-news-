@@ -70,9 +70,12 @@
 @endphp
 
 {{-- ============================ NEW ARTICLE COMPOSER ============================ --}}
-<div id="articleComposer" class="mt-6 hidden rounded-[20px] border border-slate-200 bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.05)]">
+<div id="articleComposer" class="mt-6 hidden rounded-[20px] border border-slate-200 bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.05)] sm:p-6">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-        <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#51657c]">New article</div>
+        <div>
+            <div class="text-xs font-bold uppercase tracking-[0.2em] text-[#0d5c3a]">New Article</div>
+            <p class="mt-0.5 text-xs text-slate-500">Create and publish a cooperative news article.</p>
+        </div>
         <button type="button" onclick="toggleArticleComposer()" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Close</button>
     </div>
 
@@ -80,16 +83,16 @@
         @csrf
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
-                <label class="text-sm font-medium text-slate-700">Title</label>
-                <input class="form-input" type="text" name="title" required>
+                <label class="text-xs font-semibold text-slate-700">Title *</label>
+                <input class="form-input mt-1" type="text" name="title" placeholder="Article headline" required>
             </div>
             <div>
-                <label class="text-sm font-medium text-slate-700">Slug</label>
-                <input class="form-input" type="text" name="slug" required>
+                <label class="text-xs font-semibold text-slate-700">Slug *</label>
+                <input class="form-input mt-1" type="text" name="slug" placeholder="url-friendly-slug" required>
             </div>
             <div>
-                <label class="text-sm font-medium text-slate-700">Category</label>
-                <select class="form-input" name="category_id">
+                <label class="text-xs font-semibold text-slate-700">Category</label>
+                <select class="form-input mt-1" name="category_id">
                     <option value="">Uncategorized</option>
                     @foreach ($categories as $category)
                         <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -97,8 +100,8 @@
                 </select>
             </div>
             <div>
-                <label class="text-sm font-medium text-slate-700">Author</label>
-                <select class="form-input" name="author_id" required>
+                <label class="text-xs font-semibold text-slate-700">Author *</label>
+                <select class="form-input mt-1" name="author_id" required>
                     <option value="">Select author</option>
                     @foreach ($authorProfiles as $authorProfile)
                         <option value="{{ $authorProfile->id }}" @selected((string) old('author_id') === (string) $authorProfile->id)>{{ $authorProfile->name }}</option>
@@ -106,32 +109,32 @@
                 </select>
             </div>
             <div>
-                <label class="text-sm font-medium text-slate-700">Publish / Draft status</label>
-                <select class="form-input" name="status">
+                <label class="text-xs font-semibold text-slate-700">Status</label>
+                <select class="form-input mt-1" name="status">
                     <option value="published">Published</option>
                     <option value="draft">Draft</option>
                     <option value="pending">Pending</option>
                 </select>
             </div>
             <div>
-                <label class="text-sm font-medium text-slate-700">Image URL</label>
-                <input class="form-input" type="url" name="image_url">
+                <label class="text-xs font-semibold text-slate-700">Image URL</label>
+                <input class="form-input mt-1" type="url" name="image_url" placeholder="https://...">
             </div>
         </div>
 
         <div class="grid gap-4 lg:grid-cols-2">
             <div>
-                <label class="text-sm font-medium text-slate-700">Excerpt</label>
-                <textarea class="form-input" name="excerpt" rows="2"></textarea>
+                <label class="text-xs font-semibold text-slate-700">Excerpt</label>
+                <textarea class="form-input mt-1" name="excerpt" rows="3" placeholder="Short summary shown on cards"></textarea>
             </div>
             <div>
-                <label class="text-sm font-medium text-slate-700">Content</label>
-                <textarea class="form-input" name="content" rows="4"></textarea>
+                <label class="text-xs font-semibold text-slate-700">Content</label>
+                <textarea class="form-input mt-1" name="content" rows="3" placeholder="Full article body"></textarea>
             </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-            <div class="flex items-center gap-6">
+            <div class="flex flex-wrap items-center gap-6">
                 <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
                     <input type="hidden" name="featured" value="0">
                     <input type="checkbox" name="featured" value="1" class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
@@ -143,7 +146,7 @@
                     Breaking news (ताजा खबर)
                 </label>
             </div>
-            <button type="submit" class="rounded-xl bg-[#173b27] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#214d35]">Save article</button>
+            <button type="submit" class="rounded-xl bg-[#0d5c3a] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#09472c]">Save article</button>
         </div>
     </form>
 </div>
@@ -271,12 +274,11 @@
                         </td>
 
                         <td class="px-3 py-3">
-                            <div class="max-w-[260px] truncate text-sm font-semibold text-[#1b2433]">{{ $articleTitle }}</div>
-                            <div class="mt-0.5 max-w-[260px] truncate text-xs text-slate-400">/news/{{ $articleSlug }}</div>
+                            <div class="max-w-[260px] truncate text-sm font-semibold text-[#1b2433]" title="{{ $articleTitle }}">{{ $articleTitle }}</div>
                         </td>
 
                         <td class="px-3 py-3">
-                            <span class="inline-flex whitespace-nowrap rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">{{ $articleMeta }}</span>
+                            <span class="inline-flex whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-[#0d5c3a] ring-1 ring-emerald-200/70">{{ $articleMeta }}</span>
                         </td>
 
                         <td data-column="author" class="whitespace-nowrap px-3 py-3 text-sm text-slate-600">{{ $articleAuthor !== '' ? $articleAuthor : '—' }}</td>
@@ -329,101 +331,6 @@
                                     Delete
                                 </button>
                             </x-admin.action-menu>
-                        </td>
-                    </tr>
-
-                    {{-- Preview drawer --}}
-                    <tr id="article-view-{{ $articleId }}" class="hidden bg-[#f8fafc]">
-                        <td colspan="10" class="px-5 py-4">
-                            <div class="max-w-3xl">
-                                <div class="text-sm font-semibold text-[#1b2433]">{{ $articleTitle }}</div>
-                                <p class="mt-1.5 text-sm leading-relaxed text-[#51657c]">{{ $articleExcerpt !== '' ? $articleExcerpt : 'No excerpt yet.' }}</p>
-                                @if ($articleContent !== '')
-                                    <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-500">{{ $articleContent }}</p>
-                                @endif
-                                <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
-                                    <span>By {{ $articleAuthor !== '' ? $articleAuthor : 'Unknown author' }}</span>
-                                    <span>{{ $articleMeta }}</span>
-                                    <span>{{ $articleDate }}</span>
-                                    <span>{{ number_format((int) $articleViews) }} views</span>
-                                    <span>{{ $articleReadTime }}</span>
-                                    @if ($articleFeatured)
-                                        <span class="font-semibold text-amber-600">Featured</span>
-                                    @endif
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-
-                    {{-- Edit drawer --}}
-                    <tr id="article-edit-{{ $articleId }}" class="hidden bg-[#f8fafc]">
-                        <td colspan="10" class="px-5 py-4">
-                            <form method="POST" action="{{ route('admin.articles.update', $articleId) }}" class="space-y-4">
-                                @csrf
-                                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                                    <div>
-                                        <label class="text-sm font-medium text-slate-700">Title</label>
-                                        <input class="form-input" type="text" name="title" value="{{ $articleTitle }}" required>
-                                    </div>
-                                    <div>
-                                        <label class="text-sm font-medium text-slate-700">Slug</label>
-                                        <input class="form-input" type="text" name="slug" value="{{ $articleSlug }}" required>
-                                    </div>
-                                    <div>
-                                        <label class="text-sm font-medium text-slate-700">Category</label>
-                                        <select class="form-input" name="category_id">
-                                            <option value="">Uncategorized</option>
-                                            @foreach ($categories as $category)
-                                                <option value="{{ $category->id }}" @selected((string) $articleCategoryId === (string) $category->id)>{{ $category->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="text-sm font-medium text-slate-700">Author</label>
-                                        <select class="form-input" name="author_id">
-                                            <option value="">Select author</option>
-                                            @foreach ($authorProfiles as $authorProfile)
-                                                <option value="{{ $authorProfile->id }}" @selected((string) $articleAuthorId === (string) $authorProfile->id)>{{ $authorProfile->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="text-sm font-medium text-slate-700">Publish / Draft status</label>
-                                        <select class="form-input" name="status">
-                                            <option value="published" @selected($articleStatus === 'published')>Published</option>
-                                            <option value="draft" @selected($articleStatus === 'draft')>Draft</option>
-                                            <option value="pending" @selected($articleStatus === 'pending')>Pending</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="text-sm font-medium text-slate-700">Image URL</label>
-                                        <input class="form-input" type="url" name="image_url" value="{{ $articleImage }}">
-                                    </div>
-                                </div>
-
-                                <div class="grid gap-4 lg:grid-cols-2">
-                                    <div>
-                                        <label class="text-sm font-medium text-slate-700">Excerpt</label>
-                                        <textarea class="form-input" name="excerpt" rows="2">{{ $articleExcerpt }}</textarea>
-                                    </div>
-                                    <div>
-                                        <label class="text-sm font-medium text-slate-700">Content</label>
-                                        <textarea class="form-input" name="content" rows="4">{{ $articleContent }}</textarea>
-                                    </div>
-                                </div>
-
-                                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-                                    <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
-                                        <input type="hidden" name="featured" value="0">
-                                        <input type="checkbox" name="featured" value="1" @checked($articleFeatured) class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                                        Featured article (show on homepage)
-                                    </label>
-                                    <div class="flex gap-2">
-                                        <button type="submit" class="rounded-xl bg-[#173b27] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#214d35]">Save changes</button>
-                                        <button type="button" onclick="toggleArticleRow('edit', {{ $articleId }})" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Cancel</button>
-                                    </div>
-                                </div>
-                            </form>
                         </td>
                     </tr>
                 @empty
@@ -540,20 +447,9 @@
         if (first) first.focus();
     }
 
-    function toggleArticleRow(kind, id) {
-        const row = document.getElementById('article-' + kind + '-' + id);
-        if (!row) return;
-        const willOpen = row.classList.contains('hidden');
-        document.querySelectorAll('[id^="article-' + kind + '-"]').forEach((other) => {
-            if (other !== row) other.classList.add('hidden');
-        });
-        row.classList.toggle('hidden', !willOpen);
-    }
-
     function toggleAllArticles(source) {
         document.querySelectorAll('tbody input[name="article_ids[]"]').forEach((box) => {
             box.checked = source.checked;
         });
     }
-
 </script>
