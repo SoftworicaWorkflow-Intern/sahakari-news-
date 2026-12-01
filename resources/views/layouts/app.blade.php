@@ -28,7 +28,7 @@
         @if (! request()->routeIs('admin.*'))
             {{-- Top Info Bar --}}
             <div class="border-b border-emerald-950/50 bg-gradient-to-r from-[#0d5c3a] via-[#104b32] to-[#0f2942] text-xs text-white/90">
-                <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:px-6 lg:px-8">
+                <div class="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:px-6 lg:px-8">
                     <span class="font-medium text-amber-200/95">{{ now()->format('l, F j, Y') }}</span>
                     <div class="ml-auto hidden items-center justify-end gap-3 text-[11px] text-white/85 md:flex">
                         <span class="inline-flex items-center gap-1.5">
@@ -46,11 +46,11 @@
 
             {{-- Compact Masthead: Logo, Social, Ads & Mobile Toggle --}}
             <header class="border-b border-slate-200/90 bg-white text-slate-900 dark:border-white/10 dark:bg-[#0b1524] dark:text-[#f8fafc]">
-                <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-2 sm:gap-4 sm:px-6 lg:px-8">
+                <div class="flex w-full items-center justify-between gap-3 px-3 py-2 sm:gap-4 sm:px-6 lg:px-8">
                     <a href="{{ route('home') }}" class="group flex shrink-0 items-center">
                         @php($siteLogoPath = $siteLogo ?? 'image/logo.png')
-                        @php($resolvedSiteLogo = str_starts_with($siteLogoPath, 'http') ? $siteLogoPath : asset(ltrim($siteLogoPath, '/')).'?v=20261201-2')
-                        <img src="{{ $resolvedSiteLogo }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="h-12 w-auto max-w-[260px] object-contain object-left sm:h-14 sm:max-w-[320px] md:h-16 md:max-w-[380px]">
+                        @php($resolvedSiteLogo = str_starts_with($siteLogoPath, 'http') ? $siteLogoPath : asset(ltrim($siteLogoPath, '/')).'?v=20261201-3')
+                        <img src="{{ $resolvedSiteLogo }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="h-12 w-auto max-w-[300px] object-contain object-left sm:h-14 sm:max-w-[360px] md:h-[72px] md:max-w-[440px]">
                     </a>
 
                     <div class="ml-auto flex items-center gap-2.5 sm:gap-3">
@@ -86,7 +86,7 @@
 
             {{-- Sticky Main Navigation Bar (Deep Green / Dark Blue / Gold Theme) --}}
             <nav class="sticky top-0 z-40 border-b-2 border-[#F4B942]/85 bg-gradient-to-r from-[#0d5c3a] via-[#104b32] to-[#0f2942] text-white shadow-md">
-                <div class="mx-auto flex max-w-7xl items-center gap-2 px-3 sm:px-6 lg:px-8">
+                <div class="flex w-full items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
                     <div class="hidden min-w-0 flex-1 items-stretch justify-start text-[13px] font-semibold lg:flex">
                         {{-- 1. Home --}}
                         <a href="{{ route('home') }}" class="flex items-center gap-1.5 whitespace-nowrap px-2.5 py-2.5 text-white/95 transition duration-150 hover:bg-white/10 hover:text-[#F4B942] {{ request()->routeIs('home') ? 'bg-black/25 text-[#F4B942]' : '' }}">
