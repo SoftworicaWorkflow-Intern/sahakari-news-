@@ -57,5 +57,34 @@
             </article>
         @endforeach
     </div>
+
+    <nav class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-6 sm:flex-row dark:border-slate-800" aria-label="Category article pagination">
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+            पृष्ठ {{ $articles->currentPage() }} / {{ $articles->lastPage() }}
+            <span class="mx-1 text-slate-300 dark:text-slate-600">·</span>
+            देखाइँदै {{ $articles->firstItem() ?? 0 }}–{{ $articles->lastItem() ?? 0 }} / {{ $articles->total() }} समाचार
+        </p>
+        <div class="flex items-center gap-1">
+            @if ($articles->onFirstPage())
+                <span aria-disabled="true" class="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-400 dark:border-slate-700 dark:text-slate-500">अघिल्लो</span>
+            @else
+                <a href="{{ $articles->previousPageUrl() }}" rel="prev" class="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:border-emerald-600 hover:text-emerald-700 dark:border-slate-700 dark:text-slate-300 dark:hover:text-emerald-400">अघिल्लो</a>
+            @endif
+
+            @for ($page = 1; $page <= $articles->lastPage(); $page++)
+                @if ($page === $articles->currentPage())
+                    <span aria-current="page" class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg bg-emerald-700 px-2 text-sm font-semibold text-white">{{ $page }}</span>
+                @else
+                    <a href="{{ $articles->url($page) }}" aria-label="Page {{ $page }}" class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-slate-200 px-2 text-sm font-semibold text-slate-600 transition hover:border-emerald-600 hover:text-emerald-700 dark:border-slate-700 dark:text-slate-300 dark:hover:text-emerald-400">{{ $page }}</a>
+                @endif
+            @endfor
+
+            @if ($articles->hasMorePages())
+                <a href="{{ $articles->nextPageUrl() }}" rel="next" class="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:border-emerald-600 hover:text-emerald-700 dark:border-slate-700 dark:text-slate-300 dark:hover:text-emerald-400">अर्को</a>
+            @else
+                <span aria-disabled="true" class="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-400 dark:border-slate-700 dark:text-slate-500">अर्को</span>
+            @endif
+        </div>
+    </nav>
 </section>
 @endsection

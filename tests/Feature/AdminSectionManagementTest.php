@@ -7,7 +7,6 @@ use App\Models\ArticleComment;
 use App\Models\Author;
 use App\Models\Category;
 use App\Models\News;
-use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -83,65 +82,6 @@ class AdminSectionManagementTest extends TestCase
             ->assertSessionHasErrors('slug');
     }
 
-    public function test_admin_can_toggle_and_persist_the_homepage_header_date_setting(): void
-    {
-        $admin = $this->admin();
-
-        $this->actingAs($admin)
-            ->get(route('admin.settings.homepage-header'))
-            ->assertSee('Show English day and Bikram Sambat date')
-            ->assertSee('checked', false);
-
-        $this->actingAs($admin)
-            ->post(route('admin.settings.homepage-header.update'), [])
-            ->assertRedirect(route('admin.settings.homepage-header'))
-            ->assertSessionHas('success', 'Homepage header settings updated.');
-
-        $this->assertDatabaseHas('site_settings', [
-            'key' => SiteSetting::HOMEPAGE_BIKRAM_SAMBAT_DATE,
-            'value' => '0',
-        ]);
-
-        $this->actingAs($admin)
-            ->post(route('admin.settings.homepage-header.update'), [
-                'show_bikram_sambat_date' => '1',
-            ])
-            ->assertRedirect(route('admin.settings.homepage-header'));
-
-        $this->assertDatabaseHas('site_settings', [
-            'key' => SiteSetting::HOMEPAGE_BIKRAM_SAMBAT_DATE,
-            'value' => '1',
-        ]);
-    }
-
-    public function test_homepage_header_setting_rejects_invalid_values(): void
-    {
-        $this->actingAs($this->admin())
-            ->from(route('admin.settings.homepage-header'))
-            ->post(route('admin.settings.homepage-header.update'), [
-                'show_bikram_sambat_date' => 'not-a-boolean',
-            ])
-            ->assertRedirect(route('admin.settings.homepage-header'))
-            ->assertSessionHasErrors('show_bikram_sambat_date');
-
-        $this->assertDatabaseMissing('site_settings', [
-            'key' => SiteSetting::HOMEPAGE_BIKRAM_SAMBAT_DATE,
-        ]);
-    }
-
-    public function test_non_admin_cannot_access_homepage_header_settings(): void
-    {
-        $editor = User::factory()->create(['role' => 'editor']);
-
-        $this->actingAs($editor)
-            ->get(route('admin.settings.homepage-header'))
-            ->assertForbidden();
-
-        $this->actingAs($editor)
-            ->post(route('admin.settings.homepage-header.update'), [])
-            ->assertForbidden();
-    }
-
     public function test_admin_can_add_and_delete_a_gallery_photo(): void
     {
         $admin = $this->admin();
@@ -209,6 +149,7 @@ class AdminSectionManagementTest extends TestCase
             ->assertOk()
             ->assertSee('data-stage-option="article-center"', false)
             ->assertSee('name="position" value="article-center"', false)
+            ->assertSee('id="advertisement-artwork-preview"', false)
             ->assertSee('name="position" value="latest-bottom"', false)
             ->assertSee('name="position" value="categories-bottom"', false)
             ->assertSee('name="position" value="trending-bottom"', false)
@@ -424,11 +365,22 @@ class AdminSectionManagementTest extends TestCase
             ->assertSee('Delete')
             ->assertSee('multipart/form-data')
             ->assertSee('name="media"', false)
+            ->assertSee('name="media_type"', false)
+            ->assertSee('<option value="video"', false)
             ->assertSee('id="galleryComposer"', false)
             ->assertSee('id="mediaPreviewModal"', false)
             ->assertSee('data-preview-url', false)
             ->assertSee('data-admin-action-trigger', false)
             ->assertSee('Open actions for Canopy photo');
+    }
+
+    public function test_gallery_create_page_offers_video_as_a_media_type(): void
+    {
+        $this->actingAs($this->admin())
+            ->get('/admin/gallery/create')
+            ->assertOk()
+            ->assertSee('name="media_type"', false)
+            ->assertSee('<option value="video"', false);
     }
 
     public function test_gallery_media_can_be_filtered_by_type(): void
@@ -477,6 +429,28 @@ class AdminSectionManagementTest extends TestCase
         $this->assertStorageExists('media');
     }
 
+    public function test_gallery_uses_video_extension_when_uploaded_mime_is_generic(): void
+    {
+        Storage::fake('public');
+
+        $file = UploadedFile::fake()->create('cooperative-interview.mp4', 120, 'application/octet-stream');
+
+        $this->actingAs($this->admin())
+            ->post('/admin/gallery', [
+                'title' => 'Cooperative interview',
+                'slug' => 'cooperative-interview',
+                'media' => $file,
+            ])
+            ->assertRedirect('/admin/gallery');
+
+        $video = News::firstWhere('slug', 'cooperative-interview');
+
+        $this->assertNotNull($video);
+        $this->assertSame('video', $video->media_type);
+        $this->get('/')
+            ->assertSee('<source src="'.$video->image_url.'"', false);
+    }
+
     public function test_gallery_upload_requires_a_file_or_a_url(): void
     {
         $this->admin();
@@ -511,6 +485,45 @@ class AdminSectionManagementTest extends TestCase
             ->assertRedirect('/admin/gallery');
 
         $this->assertDatabaseHas('news', ['slug' => 'field-report', 'media_type' => 'document']);
+    }
+
+    public function test_gallery_uses_selected_video_type_for_url_without_a_video_extension(): void
+    {
+        $this->actingAs($this->admin())
+            ->post('/admin/gallery', [
+                'title' => 'Cooperative interview',
+                'slug' => 'cooperative-interview-url',
+                'image_url' => 'https://example.com/stream?id=interview',
+                'media_type' => 'video',
+            ])
+            ->assertRedirect('/admin/gallery');
+
+        $this->assertDatabaseHas('news', [
+            'slug' => 'cooperative-interview-url',
+            'media_type' => 'video',
+            'image_url' => 'https://example.com/stream?id=interview',
+        ]);
+
+        $this->get('/')
+            ->assertSee('<source src="https://example.com/stream?id=interview"', false);
+    }
+
+    public function test_gallery_rejects_an_unsupported_media_type(): void
+    {
+        $this->actingAs($this->admin())
+            ->from('/admin/gallery')
+            ->post('/admin/gallery', [
+                'title' => 'Invalid media type',
+                'slug' => 'invalid-media-type',
+                'image_url' => 'https://example.com/image.jpg',
+                'media_type' => 'movie',
+            ])
+            ->assertRedirect('/admin/gallery')
+            ->assertSessionHasErrors([
+                'media_type' => 'The selected media type is invalid.',
+            ]);
+
+        $this->assertDatabaseMissing('news', ['slug' => 'invalid-media-type']);
     }
 
     /**

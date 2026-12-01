@@ -577,6 +577,14 @@ class PageController extends Controller
             ->get()
             ->groupBy('position');
 
+        $homeVideos = News::query()
+            ->where('status', 'published')
+            ->where('media_type', 'video')
+            ->whereNotNull('image_url')
+            ->latest()
+            ->limit(3)
+            ->get(['title', 'image_url']);
+
         return view('home', [
             'featured' => $featured,
             'sideFeatures' => $sideFeatures,
@@ -594,6 +602,7 @@ class PageController extends Controller
             'successStories' => $successStories,
             'opinions' => $opinions,
             'heroSliderStories' => $heroSliderStories,
+            'homeVideos' => $homeVideos,
         ]);
     }
 
@@ -732,6 +741,58 @@ class PageController extends Controller
                 ->get()
                 ->map(fn (News $popularStory): array => $this->newsCardData($popularStory))
                 ->all();
+
+            // 1. तपाईंलाई मन पर्न सक्छ (6 related articles by category, tags, and topic)
+            $tagKeywords = collect(explode(',', (string) ($story->tags ?? '')))
+                ->map(fn (string $tag): string => trim($tag))
+                ->filter()
+                ->values();
+
+            $recommendedCollection = News::query()
+                ->with(['category', 'authorProfile'])
+                ->where('status', 'published')
+                ->whereKeyNot($story->id)
+                ->where(function ($query) use ($story, $tagKeywords): void {
+                    if ($story->category_id) {
+                        $query->where('category_id', $story->category_id);
+                    }
+                    foreach ($tagKeywords as $tag) {
+                        $query->orWhere('tags', 'like', "%{$tag}%")
+                            ->orWhere('title', 'like', "%{$tag}%");
+                    }
+                })
+                ->latest()
+                ->take(6)
+                ->get();
+
+            if ($recommendedCollection->count() < 6) {
+                $existingIds = $recommendedCollection->pluck('id')->push($story->id)->all();
+                $fillers = News::query()
+                    ->with(['category', 'authorProfile'])
+                    ->where('status', 'published')
+                    ->whereNotIn('id', $existingIds)
+                    ->latest()
+                    ->take(6 - $recommendedCollection->count())
+                    ->get();
+                $recommendedCollection = $recommendedCollection->concat($fillers);
+            }
+
+            $recommendedForYou = $recommendedCollection
+                ->map(fn (News $item): array => $this->newsCardData($item))
+                ->all();
+
+            // 2. छुटाउनुभयो कि ? (6 popular/latest articles excluding current & recommended)
+            $excludedIds = $recommendedCollection->pluck('id')->push($story->id)->unique()->values()->all();
+            $missedStories = News::query()
+                ->with(['category', 'authorProfile'])
+                ->where('status', 'published')
+                ->whereNotIn('id', $excludedIds)
+                ->orderByDesc('views')
+                ->latest()
+                ->take(6)
+                ->get()
+                ->map(fn (News $item): array => $this->newsCardData($item))
+                ->all();
         } else {
             $news = $this->newsItems();
             $article = collect($news)->firstWhere('slug', $slug) ?? $news[0];
@@ -743,6 +804,27 @@ class PageController extends Controller
                 ->all();
             $mostRead = collect($news)
                 ->reject(fn (array $item): bool => $item['slug'] === $article['slug'])
+                ->sortByDesc('views')
+                ->take(6)
+                ->values()
+                ->all();
+
+            $otherNews = collect($news)->reject(fn (array $item): bool => $item['slug'] === $article['slug']);
+            $recommendedPool = $otherNews
+                ->where('category', $article['category'])
+                ->take(6);
+            if ($recommendedPool->count() < 6) {
+                $usedSlugs = $recommendedPool->pluck('slug')->all();
+                $recommendedPool = $recommendedPool->concat(
+                    $otherNews->reject(fn (array $item): bool => in_array($item['slug'], $usedSlugs, true))
+                        ->take(6 - $recommendedPool->count())
+                );
+            }
+            $recommendedForYou = $recommendedPool->values()->all();
+
+            $recommendedSlugs = collect($recommendedForYou)->pluck('slug')->all();
+            $missedStories = $otherNews
+                ->reject(fn (array $item): bool => in_array($item['slug'], $recommendedSlugs, true))
                 ->sortByDesc('views')
                 ->take(6)
                 ->values()
@@ -759,6 +841,8 @@ class PageController extends Controller
             'article' => $article,
             'related' => $related,
             'mostRead' => $mostRead,
+            'recommendedForYou' => $recommendedForYou,
+            'missedStories' => $missedStories,
             'comments' => $comments,
         ]);
     }
@@ -922,6 +1006,7 @@ class PageController extends Controller
         $allMedia = News::query()
             ->whereNotNull('image_url')
             ->where('status', 'published')
+            ->where('media_type', 'image')
             ->latest()
             ->take(24)
             ->get();
@@ -942,6 +1027,7 @@ class PageController extends Controller
 
     public function category(string $slug)
     {
+        $articlesPerPage = 2;
         $slug = in_array($slug, ['wildlife', 'mukhy-samachar'], true)
             ? 'sahakari-samachar'
             : $slug;
@@ -1008,9 +1094,15 @@ class PageController extends Controller
                 ->with(['category', 'authorProfile'])
                 ->where('status', 'published')
                 ->latest()
-                ->get();
-            $heroImage = $this->resolveStoryImage($databaseStories->sortByDesc('views')->first()?->image_url, $databaseCategory->slug);
-            $dbArticles = $databaseStories->map(fn (News $story): array => $this->newsCardData($story))->all();
+                ->paginate($articlesPerPage)
+                ->withQueryString();
+            $databaseStories->setCollection(
+                $databaseStories->getCollection()->map(fn (News $story): array => $this->newsCardData($story))
+            );
+            $heroImage = $this->resolveStoryImage(
+                $databaseCategory->news()->where('status', 'published')->orderByDesc('views')->value('image_url'),
+                $databaseCategory->slug
+            );
 
             $categoryData = [
                 'title' => $databaseCategory->name,
@@ -1019,7 +1111,9 @@ class PageController extends Controller
             ];
 
             $filteredFallback = array_values(array_filter($this->newsItems(), fn ($item) => ($item['category_slug'] ?? '') === $slug));
-            $articles = ! empty($dbArticles) ? $dbArticles : (! empty($filteredFallback) ? $filteredFallback : $this->newsItems());
+            $articles = $databaseStories->total() > 0
+                ? $databaseStories
+                : $this->paginateArray(! empty($filteredFallback) ? $filteredFallback : $this->newsItems(), $articlesPerPage);
 
             return view('category', [
                 'category' => $categoryData,
@@ -1031,10 +1125,11 @@ class PageController extends Controller
         if (empty($filtered)) {
             $filtered = $this->newsItems();
         }
+        $articles = $this->paginateArray($filtered, $articlesPerPage);
 
         return view('category', [
             'category' => $fallbackCategory,
-            'articles' => $filtered,
+            'articles' => $articles,
         ]);
     }
 
@@ -1190,6 +1285,14 @@ class PageController extends Controller
         ]);
     }
 
+    public function createArticle()
+    {
+        return $this->adminSection('Add article', 'Write a new story. The article list stays on its own page.', [], collect(), 'article-create', [
+            'categories' => Category::query()->orderBy('name')->get(),
+            'authorProfiles' => Author::query()->orderBy('name')->get(),
+        ]);
+    }
+
     public function editArticle(int $id)
     {
         return $this->adminSection('Edit article', 'Update the story details and publishing status', [], collect(), 'article-edit', [
@@ -1320,6 +1423,11 @@ class PageController extends Controller
         ]);
     }
 
+    public function createCategory()
+    {
+        return $this->adminSection('Add category', 'Create a category on its own page.', [], collect(), 'category-create');
+    }
+
     public function editCategory(int $id)
     {
         return $this->adminSection('Edit category', 'Update the category name and description', [], collect(), 'category-edit', [
@@ -1406,6 +1514,14 @@ class PageController extends Controller
         ]);
     }
 
+    public function createGallery()
+    {
+        return $this->adminSection('Add media', 'Upload a file on its own page.', [], collect(), 'gallery-create', [
+            'categories' => Category::query()->orderBy('name')->get(),
+            'mediaTypes' => self::MEDIA_TYPES,
+        ]);
+    }
+
     public function storeGallery(Request $request)
     {
         $validated = $request->validate([
@@ -1413,12 +1529,14 @@ class PageController extends Controller
             'slug' => ['required', 'string', 'max:255', 'unique:news'],
             'media' => ['nullable', 'file', 'max:20480'],
             'image_url' => ['nullable', 'string', 'max:2048', 'url'],
+            'media_type' => ['nullable', 'in:'.implode(',', self::MEDIA_TYPES)],
             'category_id' => ['nullable', 'exists:categories,id'],
             'status' => ['nullable', 'in:draft,published,pending'],
         ]);
 
         $file = $request->file('media');
         $mediaUrl = $validated['image_url'] ?? null;
+        $selectedMediaType = $validated['media_type'] ?? null;
 
         if (! $file && ! $mediaUrl) {
             return back()->withErrors(['media' => 'Choose a file to upload or paste a media URL.'])->withInput();
@@ -1427,9 +1545,12 @@ class PageController extends Controller
         if ($file) {
             $path = $file->store('media', 'public');
             $mediaUrl = '/storage/'.$path;
-            $mediaType = $this->mediaTypeFromMime($file->getMimeType());
+            $mediaType = $selectedMediaType
+                ?? $this->mediaTypeFromMime($file->getMimeType())
+                ?? $this->mediaTypeFromExtension($file->getClientOriginalExtension())
+                ?? 'document';
         } else {
-            $mediaType = $this->mediaTypeFromUrl($mediaUrl);
+            $mediaType = $selectedMediaType ?? $this->mediaTypeFromUrl($mediaUrl);
         }
 
         unset($validated['media']);
@@ -1609,6 +1730,11 @@ class PageController extends Controller
         ], $authors, 'authors', [
             'perPage' => $perPage,
         ]);
+    }
+
+    public function createAuthor(): View
+    {
+        return $this->adminSection('Add author', 'Create an author profile on its own page.', [], collect(), 'author-create');
     }
 
     public function editAuthor(int $id): View
@@ -1933,11 +2059,15 @@ class PageController extends Controller
         return redirect()->route('admin.settings.homepage-header')->with('success', 'Homepage header settings updated.');
     }
 
-    private function mediaTypeFromMime(?string $mimeType): string
+    private function mediaTypeFromMime(?string $mimeType): ?string
     {
-        $prefix = strtolower(substr((string) $mimeType, 0, 6));
+        $mimeType = strtolower((string) $mimeType);
 
-        return match ($prefix) {
+        if (in_array($mimeType, ['', 'application/octet-stream', 'application/x-empty', 'application/x-unknown'], true)) {
+            return null;
+        }
+
+        return match (substr($mimeType, 0, 6)) {
             'image/' => 'image',
             'video/' => 'video',
             'audio/' => 'audio',
@@ -1949,13 +2079,20 @@ class PageController extends Controller
     {
         $extension = strtolower(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
 
+        return $this->mediaTypeFromExtension($extension) ?? 'image';
+    }
+
+    private function mediaTypeFromExtension(string $extension): ?string
+    {
+        $extension = strtolower($extension);
+
         foreach (self::MEDIA_EXTENSIONS as $type => $extensions) {
             if (in_array($extension, $extensions, true)) {
                 return $type;
             }
         }
 
-        return 'image';
+        return null;
     }
 
     private function paginateArray(array $rows, int $perPage): LengthAwarePaginator

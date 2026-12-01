@@ -20,8 +20,16 @@ html {
     scroll-behavior: smooth;
 }
 
+html,
+body,
+input,
+textarea,
+select,
+button {
+    font-family: 'Noto Sans Devanagari', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
 body {
-    font-family: 'Noto Sans Devanagari', 'Instrument Sans', sans-serif;
     background: #f4f7f5;
     color: #0b1f3a;
 }
@@ -50,7 +58,7 @@ img {
 }
 
 .prose h1, .prose h2, .prose h3 {
-    font-family: 'Instrument Sans', sans-serif;
+    font-family: 'Noto Sans Devanagari', sans-serif;
 }
 
 @layer components {

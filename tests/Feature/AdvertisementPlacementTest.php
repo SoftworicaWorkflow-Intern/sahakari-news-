@@ -20,6 +20,7 @@ class AdvertisementPlacementTest extends TestCase
             'advertisements' => Collection::make([$advertisement]),
         ])->render();
 
+        $this->assertStringContainsString('src="/storage/advertisements/test.png"', $html);
         $this->assertStringContainsString('max-w-[760px]', $html);
         $this->assertStringContainsString('aspect-[760/90]', $html);
     }

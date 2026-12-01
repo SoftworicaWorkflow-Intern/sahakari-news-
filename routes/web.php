@@ -179,6 +179,7 @@ Route::middleware('auth')->group(function () {
     })->name('admin.dashboard');
 
     Route::get('/admin/articles', [PageController::class, 'adminArticles'])->name('admin.articles');
+    Route::get('/admin/articles/create', [PageController::class, 'createArticle'])->name('admin.articles.create');
     Route::post('/admin/articles', [PageController::class, 'storeArticle'])->name('admin.articles.store');
     Route::get('/admin/articles/{id}/edit', [PageController::class, 'editArticle'])->name('admin.articles.edit');
     Route::post('/admin/articles/{id}/update', [PageController::class, 'updateArticle'])->name('admin.articles.update');
@@ -188,17 +189,20 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/articles/{id}/delete', [PageController::class, 'deleteArticle'])->name('admin.articles.delete');
 
     Route::get('/admin/categories', [PageController::class, 'adminCategories'])->name('admin.categories');
+    Route::get('/admin/categories/create', [PageController::class, 'createCategory'])->name('admin.categories.create');
     Route::post('/admin/categories', [PageController::class, 'storeCategory'])->name('admin.categories.store');
     Route::get('/admin/categories/{id}/edit', [PageController::class, 'editCategory'])->name('admin.categories.edit');
     Route::post('/admin/categories/{id}/update', [PageController::class, 'updateCategory'])->name('admin.categories.update');
     Route::post('/admin/categories/{id}/delete', [PageController::class, 'deleteCategory'])->name('admin.categories.delete');
 
     Route::get('/admin/authors', [PageController::class, 'adminAuthors'])->name('admin.authors');
+    Route::get('/admin/authors/create', [PageController::class, 'createAuthor'])->name('admin.authors.create');
     Route::post('/admin/authors', [PageController::class, 'storeAuthor'])->name('admin.authors.store');
     Route::get('/admin/authors/{id}/edit', [PageController::class, 'editAuthor'])->name('admin.authors.edit');
     Route::post('/admin/authors/{id}/update', [PageController::class, 'updateAuthor'])->name('admin.authors.update');
 
     Route::get('/admin/gallery', [PageController::class, 'adminGallery'])->name('admin.gallery');
+    Route::get('/admin/gallery/create', [PageController::class, 'createGallery'])->name('admin.gallery.create');
     Route::post('/admin/gallery', [PageController::class, 'storeGallery'])->name('admin.gallery.store');
     Route::post('/admin/gallery/{id}/delete', [PageController::class, 'deleteGallery'])->name('admin.gallery.delete');
 
@@ -225,9 +229,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/settings/password', [PageController::class, 'updatePassword'])->name('admin.settings.password.update');
     Route::get('/admin/settings/admins', [PageController::class, 'adminAdmins'])->name('admin.settings.admins');
     Route::post('/admin/settings/admins', [PageController::class, 'storeAdmin'])->name('admin.settings.admins.store');
-    Route::get('/admin/settings/homepage-header', [PageController::class, 'adminHomepageHeader'])->name('admin.settings.homepage-header');
-    Route::post('/admin/settings/homepage-header', [PageController::class, 'updateAdminHomepageHeader'])->name('admin.settings.homepage-header.update');
-
     Route::post('/admin/logout', function () {
         Auth::logout();
         request()->session()->invalidate();

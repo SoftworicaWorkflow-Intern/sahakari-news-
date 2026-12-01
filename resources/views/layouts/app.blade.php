@@ -23,7 +23,7 @@
             }
         </style>
     </head>
-    <body class="bg-[#f8fafc] text-[#0f172a] antialiased transition-colors duration-300 dark:bg-[#0b131e] dark:text-[#f1f5f9]">
+    <body class="bg-[#f8fafc] font-sans text-[#0f172a] antialiased transition-colors duration-300 dark:bg-[#0b131e] dark:text-[#f1f5f9]">
 
         @if (! request()->routeIs('admin.*'))
             {{-- Top Info Bar --}}
@@ -56,32 +56,33 @@
                     <div class="ml-auto flex items-center gap-2.5 sm:gap-3">
                         <div aria-label="Social media" class="hidden items-center gap-1.5 sm:flex">
                             <a href="{{ $facebookUrl ?? 'https://www.facebook.com/' }}" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook" class="flex h-8 w-8 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-sm ring-1 ring-black/5 transition duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#F4B942]">
-                                <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M14 8.5V6.74c0-.78.52-1.29 1.3-1.29h1.7V1.1h-2.92C9.9 1.1 8.5 2.5 8.5 5.45v3.05H6v3.8h2.5V23h5.5v-10.7H14Z"/></svg>
+                                <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
                             </a>
-                            <a href="{{ $twitterUrl ?? 'https://x.com/' }}" target="_blank" rel="noopener noreferrer" title="X" aria-label="X" class="flex h-8 w-8 items-center justify-center rounded-full bg-[#0b1f3a] text-white shadow-sm ring-1 ring-black/5 transition duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#F4B942]">
-                                <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.7 22H2.6l7.3-8.4L.8 2h6.48l4.46 5.9L18.9 2Zm-1.1 18h1.7L6.33 3.9H4.55L17.8 20Z"/></svg>
+                            <a href="{{ $twitterUrl ?? 'https://x.com/' }}" target="_blank" rel="noopener noreferrer" title="X" aria-label="X" class="flex h-8 w-8 items-center justify-center rounded-full bg-black text-white shadow-sm ring-1 ring-black/5 transition duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#F4B942]">
+                                <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
                             </a>
                             <a href="{{ $youtubeUrl ?? 'https://www.youtube.com/' }}" target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube" class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF0000] text-white shadow-sm ring-1 ring-black/5 transition duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#F4B942]">
-                                <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M21.6 7.2a2.78 2.78 0 0 0-1.96-1.96C17.9 4.5 12 4.5 12 4.5s-5.9 0-7.64.74A2.78 2.78 0 0 0 2.4 7.2 28.9 28.9 0 0 0 1.66 12c0 1.6.25 3.2.74 4.8a2.78 2.78 0 0 0 1.96 1.96c1.74.74 7.64.74 7.64.74s5.9 0 7.64-.74a2.78 2.78 0 0 0 1.96-1.96c.49-1.6.74-3.2.74-4.8 0-1.6-.25-3.2-.74-4.8ZM10 15.2V8.8l5.5 3.2L10 15.2Z"/></svg>
+                                <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
                             </a>
                         </div>
-
-                        @if (! ($showHomepageBikramSambatDate ?? true))
-                            <div class="hidden min-w-0 max-w-md flex-1 lg:block">
-                                @include('partials.advertisement-placement', [
-                                    'advertisements' => $homepageHeaderAdvertisements ?? collect(),
-                                    'limit' => 2,
-                                    'containerClass' => 'grid w-full grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3',
-                                    'placementPosition' => 'header',
-                                ])
-                            </div>
-                        @endif
 
                         <button type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu" class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-[#0b1f3a] transition hover:border-[#0d5c3a] hover:bg-[#0d5c3a] hover:text-white lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                         </button>
                     </div>
                 </div>
+                @if (! ($showHomepageBikramSambatDate ?? true) && ($homepageHeaderAdvertisements ?? collect())->isNotEmpty())
+                    <div class="px-3 pb-3 sm:px-6 lg:px-8">
+                        <div class="mx-auto w-full max-w-[728px]">
+                            @include('partials.advertisement-placement', [
+                                'advertisements' => $homepageHeaderAdvertisements,
+                                'limit' => 1,
+                                'containerClass' => 'w-full',
+                                'placementPosition' => 'header',
+                            ])
+                        </div>
+                    </div>
+                @endif
             </header>
 
             {{-- Sticky Main Navigation Bar (Deep Green / Dark Blue / Gold Theme) --}}
@@ -215,14 +216,14 @@
                                 {{ $footerAbout ?? 'सहकारी क्षेत्रको सुदृढीकरण, पारदर्शी वित्तीय प्रणाली, सदस्य अधिकारको संरक्षण र आर्थिक सशक्तीकरणका लागि समर्पित व्यावसायिक समाचार तथा सूचना माध्यम।' }}
                             </p>
                             <div class="mt-5 flex items-center gap-2.5">
-                                <a href="{{ $facebookUrl ?? 'https://www.facebook.com/' }}" target="_blank" rel="noopener noreferrer" class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-white hover:bg-[#1877F2] transition">
-                                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M14 8.5V6.74c0-.78.52-1.29 1.3-1.29h1.7V1.1h-2.92C9.9 1.1 8.5 2.5 8.5 5.45v3.05H6v3.8h2.5V23h5.5v-10.7H14Z"/></svg>
+                                <a href="{{ $facebookUrl ?? 'https://www.facebook.com/' }}" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook" class="flex h-9 w-9 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:brightness-110">
+                                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
                                 </a>
-                                <a href="{{ $twitterUrl ?? 'https://x.com/' }}" target="_blank" rel="noopener noreferrer" class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-white hover:bg-slate-700 transition">
-                                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.7 22H2.6l7.3-8.4L.8 2h6.48l4.46 5.9L18.9 2Zm-1.1 18h1.7L6.33 3.9H4.55L17.8 20Z"/></svg>
+                                <a href="{{ $twitterUrl ?? 'https://x.com/' }}" target="_blank" rel="noopener noreferrer" title="X" aria-label="X" class="flex h-9 w-9 items-center justify-center rounded-full bg-black text-white shadow-sm ring-1 ring-white/20 transition duration-200 hover:-translate-y-0.5 hover:bg-neutral-900">
+                                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
                                 </a>
-                                <a href="{{ $youtubeUrl ?? 'https://www.youtube.com/' }}" target="_blank" rel="noopener noreferrer" class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-white hover:bg-red-600 transition">
-                                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M21.6 7.2a2.78 2.78 0 0 0-1.96-1.96C17.9 4.5 12 4.5 12 4.5s-5.9 0-7.64.74A2.78 2.78 0 0 0 2.4 7.2 28.9 28.9 0 0 0 1.66 12c0 1.6.25 3.2.74 4.8a2.78 2.78 0 0 0 1.96 1.96c1.74.74 7.64.74 7.64.74s5.9 0 7.64-.74a2.78 2.78 0 0 0 1.96-1.96c.49-1.6.74-3.2.74-4.8 0-1.6-.25-3.2-.74-4.8ZM10 15.2V8.8l5.5 3.2L10 15.2Z"/></svg>
+                                <a href="{{ $youtubeUrl ?? 'https://www.youtube.com/' }}" target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube" class="flex h-9 w-9 items-center justify-center rounded-full bg-[#FF0000] text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:brightness-110">
+                                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
                                 </a>
                             </div>
                         </div>

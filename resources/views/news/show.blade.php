@@ -203,6 +203,98 @@
             </aside>
 
         </div>
+
+        {{-- Section 1: तपाईंलाई मन पर्न सक्छ (6 Related Articles) --}}
+        @if (! empty($recommendedForYou))
+            <section aria-labelledby="recommended-heading" class="mt-14 border-t border-slate-200 pt-10 dark:border-slate-800">
+                <div class="mb-6 grid grid-cols-1 items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
+                    <div class="flex items-center justify-center gap-3 sm:col-start-2">
+                        <span class="h-7 w-1.5 rounded-full bg-[#0d5c3a]"></span>
+                        <h2 id="recommended-heading" class="font-display text-xl font-extrabold text-[#0f2942] dark:text-white sm:text-2xl">
+                            तपाईंलाई मन पर्न सक्छ
+                        </h2>
+                    </div>
+                    <a href="{{ route('category.show', ! empty($article['category_slug']) ? $article['category_slug'] : 'sahakari-samachar') }}"
+                       class="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#0d5c3a]/25 bg-white px-4 py-1.5 text-xs font-bold text-[#0d5c3a] shadow-sm transition hover:border-[#0d5c3a] hover:bg-[#0d5c3a] hover:text-white dark:border-emerald-400/30 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-emerald-700 dark:hover:text-white sm:col-start-3 sm:justify-self-end">
+                        <span>सबै हेर्नुहोस् (View All)</span>
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($recommendedForYou as $recItem)
+                        <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#0d5c3a]/40 hover:shadow-md dark:border-white/10 dark:bg-slate-900">
+                            <a href="{{ route('news.show', $recItem['slug']) }}" class="relative block aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
+                                <img src="{{ $recItem['image'] }}"
+                                     alt="{{ $recItem['title'] }}"
+                                     loading="lazy"
+                                     class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+                                <span class="absolute left-3 top-3 rounded-full bg-[#0d5c3a]/90 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm backdrop-blur-xs">
+                                    {{ $recItem['category'] }}
+                                </span>
+                            </a>
+
+                            <div class="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                                <h3 class="font-display text-base font-bold leading-snug text-slate-900 transition group-hover:text-[#0d5c3a] dark:text-white dark:group-hover:text-emerald-300 line-clamp-2">
+                                    <a href="{{ route('news.show', $recItem['slug']) }}">{{ $recItem['title'] }}</a>
+                                </h3>
+
+                                <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                                    <span class="font-semibold text-slate-700 dark:text-slate-300 truncate max-w-[55%]">✍️ {{ $recItem['author'] }}</span>
+                                    <span class="shrink-0">📅 {{ $recItem['date'] }}</span>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        {{-- Section 2: छुटाउनुभयो कि ? (6 Latest/Popular Articles) --}}
+        @if (! empty($missedStories))
+            <section aria-labelledby="missed-heading" class="mt-14 border-t border-slate-200 pt-10 dark:border-slate-800">
+                <div class="mb-6 grid grid-cols-1 items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
+                    <div class="flex items-center justify-center gap-3 sm:col-start-2">
+                        <span class="h-7 w-1.5 rounded-full bg-[#F4B942]"></span>
+                        <h2 id="missed-heading" class="font-display text-xl font-extrabold text-[#0f2942] dark:text-white sm:text-2xl">
+                            छुटाउनुभयो कि ?
+                        </h2>
+                    </div>
+                    <a href="{{ route('search') }}"
+                       class="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#0f2942]/25 bg-white px-4 py-1.5 text-xs font-bold text-[#0f2942] shadow-sm transition hover:border-[#0f2942] hover:bg-[#0f2942] hover:text-white dark:border-amber-400/30 dark:bg-slate-900 dark:text-amber-300 dark:hover:bg-amber-500 dark:hover:text-slate-950 sm:col-start-3 sm:justify-self-end">
+                        <span>सबै हेर्नुहोस् (View All)</span>
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($missedStories as $mStory)
+                        <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#F4B942] hover:shadow-md dark:border-white/10 dark:bg-slate-900">
+                            <a href="{{ route('news.show', $mStory['slug']) }}" class="relative block aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
+                                <img src="{{ $mStory['image'] }}"
+                                     alt="{{ $mStory['title'] }}"
+                                     loading="lazy"
+                                     class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+                                <span class="absolute left-3 top-3 rounded-full bg-[#0f2942]/90 px-2.5 py-1 text-[11px] font-bold text-[#F4B942] shadow-sm backdrop-blur-xs">
+                                    {{ $mStory['category'] }}
+                                </span>
+                            </a>
+
+                            <div class="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                                <h3 class="font-display text-base font-bold leading-snug text-slate-900 transition group-hover:text-[#0d5c3a] dark:text-white dark:group-hover:text-emerald-300 line-clamp-2">
+                                    <a href="{{ route('news.show', $mStory['slug']) }}">{{ $mStory['title'] }}</a>
+                                </h3>
+
+                                <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                                    <span class="font-semibold text-slate-700 dark:text-slate-300 truncate max-w-[55%]">✍️ {{ $mStory['author'] }}</span>
+                                    <span class="shrink-0">📅 {{ $mStory['date'] }}</span>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     </div>
 </div>
 @endsection

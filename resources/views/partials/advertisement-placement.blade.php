@@ -4,9 +4,10 @@
             $renderedPosition = $placementPosition ?? $advertisement->position;
             $isSidebar = $renderedPosition === 'sidebar';
             $isArticleTop = $renderedPosition === 'article-top';
+            $isHeader = $renderedPosition === 'header';
             $bannerAspectRatio = $isSidebar ? 'aspect-[300/250]' : ($isArticleTop ? 'aspect-[760/90]' : 'aspect-[728/90]');
             $maxWidth = $isSidebar ? 'max-w-[300px]' : ($isArticleTop ? 'max-w-[760px]' : '');
-            $objectFit = 'object-contain';
+            $objectFit = $isHeader ? 'object-cover' : 'object-contain';
         @endphp
         <div class="overflow-hidden rounded-xl">
             @if ($advertisement->click_url)
@@ -14,7 +15,7 @@
             @else
                 <div>
             @endif
-                    <img src="{{ asset('storage/'.$advertisement->banner_path) }}" alt="{{ $advertisement->title }}" class="block w-full {{ $maxWidth }} {{ $bannerAspectRatio }} {{ $objectFit }}" loading="lazy">
+                    <img src="{{ '/storage/'.$advertisement->banner_path }}" alt="{{ $advertisement->title }}" class="block w-full {{ $maxWidth }} {{ $bannerAspectRatio }} {{ $objectFit }}" loading="lazy">
             @if ($advertisement->click_url)
                 </a>
             @else

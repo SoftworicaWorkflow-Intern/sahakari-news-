@@ -412,8 +412,46 @@ class AuthRouteTest extends TestCase
 
             $this->get(route('category.show', $slug))
                 ->assertOk()
-                ->assertSee($title);
+                ->assertSee($title)
+                ->assertSee('aria-label="Category article pagination"', false)
+                ->assertSee('aria-current="page"', false)
+                ->assertSee('पृष्ठ 1 / 1');
         }
+    }
+
+    public function test_category_pages_paginate_database_articles(): void
+    {
+        $category = Category::create([
+            'name' => 'Pagination Test',
+            'slug' => 'pagination-test',
+        ]);
+
+        foreach (range(1, 13) as $index) {
+            $story = $this->createPublishedStory(
+                $category,
+                "Pagination article {$index}",
+                "pagination-article-{$index}",
+                $index
+            );
+            $story->created_at = now()->addMinutes($index);
+            $story->save();
+        }
+
+        $firstPage = $this->get(route('category.show', 'pagination-test'));
+
+        $firstPage->assertOk()
+            ->assertSee('Pagination article 13')
+            ->assertSee('Pagination article 12')
+            ->assertDontSee('>Pagination article 11</a>', false)
+            ->assertSee('page=2', false);
+
+        $this->get(route('category.show', ['slug' => 'pagination-test', 'page' => 2]))
+            ->assertOk()
+            ->assertSee('>Pagination article 11</a>', false)
+            ->assertSee('>Pagination article 10</a>', false)
+            ->assertDontSee('>Pagination article 12</a>', false)
+            ->assertSee('page=1', false)
+            ->assertSee('page=3', false);
     }
 
     public function test_trending_story_cards_are_full_card_links(): void
@@ -431,12 +469,66 @@ class AuthRouteTest extends TestCase
 
     public function test_insights_gallery_and_home_video_are_interactive(): void
     {
+        News::create([
+            'title' => 'Cooperative interview video',
+            'slug' => 'cooperative-interview-video',
+            'excerpt' => 'An interview from the cooperative sector.',
+            'content' => 'Interview video content.',
+            'status' => 'published',
+            'image_url' => '/storage/media/cooperative-interview.mp4',
+            'media_type' => 'video',
+        ]);
+
+        News::create([
+            'title' => 'Draft cooperative video',
+            'slug' => 'draft-cooperative-video',
+            'excerpt' => 'A draft video.',
+            'content' => 'Draft video content.',
+            'status' => 'draft',
+            'image_url' => '/storage/media/draft-cooperative-video.mp4',
+            'media_type' => 'video',
+        ]);
+
         $this->get('/')
             ->assertOk()
             ->assertSee('aria-label="Open insight: वन निगरानी"', false)
             ->assertSee('aria-label="Open gallery image: हिमाली वन"', false)
-            ->assertSee('<video', false)
-            ->assertSee('controls', false);
+            ->assertSee('<video controls', false)
+            ->assertSee('src="/storage/media/cooperative-interview.mp4"', false)
+            ->assertSee('Cooperative interview video')
+            ->assertDontSee('draft-cooperative-video.mp4')
+            ->assertDontSee('BigBuckBunny');
+    }
+
+    public function test_public_gallery_only_renders_published_images(): void
+    {
+        News::create([
+            'title' => 'Cooperative meeting photo',
+            'slug' => 'cooperative-meeting-photo',
+            'status' => 'published',
+            'image_url' => '/storage/media/cooperative-meeting.jpg',
+            'media_type' => 'image',
+        ]);
+
+        News::create([
+            'title' => 'Cooperative interview video',
+            'slug' => 'cooperative-interview-video',
+            'status' => 'published',
+            'image_url' => '/storage/media/cooperative-interview.mp4',
+            'media_type' => 'video',
+        ]);
+
+        $this->get('/gallery')
+            ->assertSee('/storage/media/cooperative-meeting.jpg')
+            ->assertDontSee('/storage/media/cooperative-interview.mp4');
+    }
+
+    public function test_homepage_shows_empty_video_message_when_no_video_is_published(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Admin को Media Gallery मा भिडियो थपेपछि यहाँ प्ले गर्न सक्नुहुन्छ।')
+            ->assertDontSee('<video', false);
     }
 
     public function test_climate_change_category_shows_multiple_story_cards(): void
@@ -445,6 +537,11 @@ class AuthRouteTest extends TestCase
             ->assertOk()
             ->assertSee('हिमाली ग्लेशियर घट्दै जाँदा नदी प्रवाहमा परिवर्तन')
             ->assertSee('जलवायु परिवर्तनले हिमाली तालको जोखिम बढायो')
+            ->assertDontSee('मनसुन चक्रमा परिवर्तनले खेतीपातीमा असर')
+            ->assertSee('aria-label="Category article pagination"', false);
+
+        $this->get(route('category.show', ['slug' => 'climate-change', 'page' => 2]))
+            ->assertOk()
             ->assertSee('मनसुन चक्रमा परिवर्तनले खेतीपातीमा असर');
     }
 
@@ -454,6 +551,10 @@ class AuthRouteTest extends TestCase
             ->assertOk()
             ->assertSee('नेपालका प्रमुख नदीहरूमा पानीको गुणस्तर परीक्षण बढ्यो')
             ->assertSee('नदी किनारका बस्तीमा फोहोरमैला नियन्त्रण अभियान')
+            ->assertDontSee('सहरी क्षेत्रमा वायु प्रदूषण मापन केन्द्र विस्तार');
+
+        $this->get(route('category.show', ['slug' => 'environment', 'page' => 2]))
+            ->assertOk()
             ->assertSee('सहरी क्षेत्रमा वायु प्रदूषण मापन केन्द्र विस्तार');
     }
 

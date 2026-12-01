@@ -421,34 +421,25 @@
             </div>
             <a href="{{ route('category.show', 'antarwarta') }}" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400">सबै हेर्नुहोस् →</a>
         </div>
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-slate-900">
-                <div class="relative aspect-video rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center">
-                    <video controls class="h-full w-full object-cover rounded-xl" poster="https://images.unsplash.com/photo-1595974482597-4b8da8879bc5?auto=format&fit=crop&w=600&q=80">
-                        <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
-                    </video>
-                </div>
-                <h4 class="mt-3 text-sm font-bold line-clamp-2">सहकारी क्षेत्रमा वित्तीय सुशासन र नियमनको आवश्यकता</h4>
+        @if ($homeVideos->isNotEmpty())
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($homeVideos as $video)
+                    <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-slate-900">
+                        <div class="aspect-video overflow-hidden rounded-xl bg-slate-950">
+                            <video controls preload="metadata" playsinline aria-label="Play video: {{ $video->title }}" class="h-full w-full rounded-xl object-contain">
+                                <source src="{{ $video->image_url }}">
+                                तपाईंको ब्राउजरले यो भिडियो चलाउन सक्दैन।
+                            </video>
+                        </div>
+                        <h3 class="mt-3 line-clamp-2 text-sm font-bold">{{ $video->title }}</h3>
+                    </article>
+                @endforeach
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-slate-900">
-                <div class="relative aspect-video rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center">
-                    <img src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=600&q=80" alt="Video" class="h-full w-full object-cover opacity-75">
-                    <div class="absolute flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg">
-                        <svg class="h-6 w-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    </div>
-                </div>
-                <h4 class="mt-3 text-sm font-bold line-clamp-2">साना किसानहरूको आर्थिक सशक्तीकरणमा सहकारीको योगदान</h4>
-            </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-slate-900">
-                <div class="relative aspect-video rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center">
-                    <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=600&q=80" alt="Video" class="h-full w-full object-cover opacity-75">
-                    <div class="absolute flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg">
-                        <svg class="h-6 w-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    </div>
-                </div>
-                <h4 class="mt-3 text-sm font-bold line-clamp-2">डिजिटल सहकारी बैंकिङ र सुरक्षा सतर्कता</h4>
-            </div>
-        </div>
+        @else
+            <p class="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                हालसम्म प्रकाशित भिडियो छैन। Admin को Media Gallery मा भिडियो थपेपछि यहाँ प्ले गर्न सक्नुहुन्छ।
+            </p>
+        @endif
     </section>
 
     {{-- SECTION N: SECTION-BOTTOM ADVERTISEMENT --}}

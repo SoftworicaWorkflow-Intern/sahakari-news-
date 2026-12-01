@@ -69,16 +69,7 @@
         ->all();
 @endphp
 
-{{-- ============================ NEW ARTICLE COMPOSER ============================ --}}
-<div id="articleComposer" class="mt-6 hidden rounded-[20px] border border-slate-200 bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.05)] sm:p-6">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-        <div>
-            <div class="text-xs font-bold uppercase tracking-[0.2em] text-[#0d5c3a]">New Article</div>
-            <p class="mt-0.5 text-xs text-slate-500">Create and publish a cooperative news article.</p>
-        </div>
-        <button type="button" onclick="toggleArticleComposer()" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Close</button>
-    </div>
-
+@if (false)
     <form method="POST" action="{{ route('admin.articles.store') }}" class="space-y-4">
         @csrf
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -149,10 +140,10 @@
             <button type="submit" class="rounded-xl bg-[#0d5c3a] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#09472c]">Save article</button>
         </div>
     </form>
-</div>
+@endif
 
 {{-- ============================ MAIN CONTAINER ============================ --}}
-<div class="mt-6 overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-[0_10px_22px_rgba(19,41,26,0.05)]">
+<div id="articleList" class="mt-6 overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-[0_10px_22px_rgba(19,41,26,0.05)]">
 
     {{-- Toolbar --}}
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
@@ -434,15 +425,18 @@
             </nav>
         </div>
     </div>
+    </div>
 </div>
 
 <script>
     function toggleArticleComposer() {
         const panel = document.getElementById('articleComposer');
         if (!panel) return;
-        panel.classList.toggle('hidden');
-        if (panel.classList.contains('hidden')) return;
-        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const opening = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !opening);
+        const list = document.getElementById('articleList');
+        if (list) list.classList.toggle('hidden', opening);
+        if (!opening) return;
         const first = panel.querySelector('input[name="title"]');
         if (first) first.focus();
     }

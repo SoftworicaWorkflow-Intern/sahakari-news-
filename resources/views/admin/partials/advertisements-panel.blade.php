@@ -262,14 +262,15 @@
                             </div>
                             <span id="advertisement-artwork-name" class="hidden text-xs font-medium text-slate-600"></span>
                         </label>
+                        <img id="advertisement-artwork-preview" alt="Selected banner preview" class="mx-auto mt-4 hidden aspect-[728/90] w-full max-w-[728px] rounded-xl object-cover">
                         @if ($isEditingAdvertisement)
-                            <img src="{{ asset('storage/'.$editingAdvertisement->banner_path) }}" alt="Current banner: {{ $editingAdvertisement->title }}" class="mx-auto mt-4 max-h-24 max-w-full object-contain">
+                            <img src="{{ '/storage/'.$editingAdvertisement->banner_path }}" alt="Current banner: {{ $editingAdvertisement->title }}" class="mx-auto mt-4 aspect-[728/90] w-full max-w-[728px] rounded-xl object-cover">
                             <p class="mt-2 text-xs text-slate-500">Choose a new file only if you want to replace this banner.</p>
                         @endif
                     </div>
                     <div class="mt-3 flex flex-wrap items-center gap-3">
                         <span class="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">728 x 90 px</span>
-                        <p id="advertisement-artwork-help" class="text-xs text-slate-500">Sits in the header between the logo and social icons. Replaces the date. Multiple banners rotate every 3 seconds. Use a PNG or JPG under 1MB.</p>
+                        <p id="advertisement-artwork-help" class="text-xs text-slate-500">Centered below the logo in the header; replaces the Bikram Sambat date. Artwork is cropped to 728 x 90. Use a 728 x 90 PNG or JPG under 1MB.</p>
                     </div>
                 </div>
 
@@ -705,17 +706,36 @@
 
     const artworkInput = document.getElementById('advertisement-artwork');
     const artworkName = document.getElementById('advertisement-artwork-name');
+    const artworkPreview = document.getElementById('advertisement-artwork-preview');
     const artworkDropzone = document.getElementById('advertisementDropzone');
+    let artworkPreviewUrl = null;
 
     function showSelectedArtwork(file) {
         if (!file || !artworkName) return;
 
         if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 1024 * 1024) {
             artworkInput.value = '';
+            if (artworkPreviewUrl) {
+                URL.revokeObjectURL(artworkPreviewUrl);
+                artworkPreviewUrl = null;
+            }
+            if (artworkPreview) {
+                artworkPreview.removeAttribute('src');
+                artworkPreview.classList.add('hidden');
+            }
             artworkName.textContent = 'Choose a PNG or JPG file under 1MB.';
             artworkName.classList.remove('hidden', 'text-slate-600');
             artworkName.classList.add('text-red-600');
             return;
+        }
+
+        if (artworkPreviewUrl) {
+            URL.revokeObjectURL(artworkPreviewUrl);
+        }
+        artworkPreviewUrl = URL.createObjectURL(file);
+        if (artworkPreview) {
+            artworkPreview.src = artworkPreviewUrl;
+            artworkPreview.classList.remove('hidden');
         }
 
         artworkName.textContent = file.name;

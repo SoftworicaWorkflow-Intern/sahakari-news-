@@ -71,7 +71,7 @@
                             <h1 class="text-3xl font-black tracking-tight text-[#1b2433]">Advertisement</h1>
                         </div>
 
-                        <button type="button" onclick="toggleAdvertisementCreateForm()" class="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-red-600/20 transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300">
+                        <button type="button" onclick="toggleAdvertisementCreateForm()" class="inline-flex items-center gap-2 rounded-xl bg-[#0d5c3a] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#09472c] focus:outline-none focus:ring-2 focus:ring-emerald-300">
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                                 <path d="M12 5v14M5 12h14"/>
                             </svg>
@@ -92,50 +92,41 @@
                         </div>
 
                         @if ($pageType === 'articles')
-                            <button type="button"
-                                    onclick="toggleArticleComposer()"
-                                    aria-controls="articleComposer"
+                            <a href="{{ route('admin.articles.create') }}"
                                     class="inline-flex items-center gap-2 rounded-xl bg-[#0d5c3a] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#09472c] focus:outline-none focus:ring-2 focus:ring-emerald-300">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                                     <path d="M12 5v14M5 12h14"/>
                                 </svg>
                                 New Article
-                            </button>
+                            </a>
                         @elseif ($pageType === 'categories')
-                            <button type="button"
-                                    onclick="document.getElementById('category-create-row').classList.toggle('hidden')"
-                                    class="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-red-600/20 transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300">
+                            <a href="{{ route('admin.categories.create') }}"
+                                    class="inline-flex items-center gap-2 rounded-xl bg-[#0d5c3a] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#09472c] focus:outline-none focus:ring-2 focus:ring-emerald-300">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                                     <path d="M12 5v14M5 12h14"/>
                                 </svg>
                                 New Category
-                            </button>
+                            </a>
                         @elseif ($pageType === 'authors')
-                            <button type="button"
-                                    onclick="document.getElementById('authorComposer').classList.toggle('hidden')"
-                                    aria-controls="authorComposer"
-                                    class="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-red-600/20 transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300">
+                            <a href="{{ route('admin.authors.create') }}"
+                                    class="inline-flex items-center gap-2 rounded-xl bg-[#0d5c3a] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#09472c] focus:outline-none focus:ring-2 focus:ring-emerald-300">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                                 New Author
-                            </button>
+                            </a>
                         @elseif ($pageType === 'users')
                             <a href="{{ route('admin.settings.admins') }}"
-                               class="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-red-600/20 transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300">
+                               class="inline-flex items-center gap-2 rounded-xl bg-[#0d5c3a] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#09472c] focus:outline-none focus:ring-2 focus:ring-emerald-300">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                                     <path d="M12 5v14M5 12h14"/>
                                 </svg>
                                 New users
                             </a>
                         @elseif ($pageType === 'gallery')
-                            <button type="button"
-                                    id="galleryCreateButton"
-                                    onclick="toggleGalleryComposer()"
-                                    aria-controls="galleryComposer"
-                                    aria-expanded="{{ $errors->any() ? 'true' : 'false' }}"
+                            <a href="{{ route('admin.gallery.create') }}"
                                     class="inline-flex items-center gap-2 rounded-xl bg-[#173b27] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#214d35] focus:outline-none focus:ring-2 focus:ring-emerald-300">
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                                 Create
-                            </button>
+                            </a>
                         @endif
                     </div>
                 @endif
@@ -256,6 +247,160 @@
                             </div>
                         </form>
                     </div>
+                @elseif ($pageType === 'article-create')
+                    <section class="rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                        <div class="mb-4 flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                            <div>
+                                <h2 class="text-lg font-bold text-[#1b2433]">New article</h2>
+                                <p class="mt-1 text-sm text-slate-500">This page is only for writing. The article list is a separate page.</p>
+                            </div>
+                            <a href="{{ route('admin.articles') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Back to articles</a>
+                        </div>
+                        <form method="POST" action="{{ route('admin.articles.store') }}" class="space-y-4">
+                            @csrf
+                            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-700">Title *</label>
+                                    <input class="form-input mt-1" type="text" name="title" value="{{ old('title') }}" placeholder="Article headline" required>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-700">Slug *</label>
+                                    <input class="form-input mt-1" type="text" name="slug" value="{{ old('slug') }}" placeholder="url-friendly-slug" required>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-700">Category</label>
+                                    <select class="form-input mt-1" name="category_id">
+                                        <option value="">Uncategorized</option>
+                                        @foreach ($categories as $category)
+                                            <option value="{{ $category->id }}" @selected((string) old('category_id') === (string) $category->id)>{{ $category->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-700">Author *</label>
+                                    <select class="form-input mt-1" name="author_id" required>
+                                        <option value="">Select author</option>
+                                        @foreach ($authorProfiles as $authorProfile)
+                                            <option value="{{ $authorProfile->id }}" @selected((string) old('author_id') === (string) $authorProfile->id)>{{ $authorProfile->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-700">Status</label>
+                                    <select class="form-input mt-1" name="status">
+                                        @foreach (['published' => 'Published', 'draft' => 'Draft', 'pending' => 'Pending'] as $value => $label)
+                                            <option value="{{ $value }}" @selected(old('status', 'published') === $value)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-700">Image URL</label>
+                                    <input class="form-input mt-1" type="url" name="image_url" value="{{ old('image_url') }}" placeholder="https://...">
+                                </div>
+                            </div>
+                            <div class="grid gap-4 lg:grid-cols-2">
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-700">Excerpt</label>
+                                    <textarea class="form-input mt-1" name="excerpt" rows="4">{{ old('excerpt') }}</textarea>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-slate-700">Content</label>
+                                    <textarea class="form-input mt-1" name="content" rows="4">{{ old('content') }}</textarea>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                                <div class="flex flex-wrap items-center gap-6">
+                                    <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                                        <input type="hidden" name="featured" value="0">
+                                        <input type="checkbox" name="featured" value="1" @checked(old('featured')) class="h-4 w-4 rounded border-slate-300 text-emerald-600">
+                                        Featured
+                                    </label>
+                                    <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                                        <input type="hidden" name="is_breaking" value="0">
+                                        <input type="checkbox" name="is_breaking" value="1" @checked(old('is_breaking')) class="h-4 w-4 rounded border-slate-300 text-red-600">
+                                        Breaking news
+                                    </label>
+                                </div>
+                                <button type="submit" class="rounded-xl bg-[#0d5c3a] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#09472c]">Save article</button>
+                            </div>
+                        </form>
+                    </section>
+                @elseif ($pageType === 'category-create')
+                    <section class="max-w-lg rounded-[20px] border border-slate-200 bg-white p-6 shadow-sm">
+                        <h2 class="text-lg font-bold text-[#1b2433]">New category</h2>
+                        <form method="POST" action="{{ route('admin.categories.store') }}" class="mt-4 space-y-4">
+                            @csrf
+                            <div>
+                                <label class="text-sm font-medium text-slate-700">Name</label>
+                                <input class="form-input" type="text" name="name" value="{{ old('name') }}" required>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-slate-700">Slug</label>
+                                <input class="form-input" type="text" name="slug" value="{{ old('slug') }}" required>
+                            </div>
+                            <div class="flex gap-2">
+                                <a href="{{ route('admin.categories') }}" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">Back</a>
+                                <button type="submit" class="rounded-xl bg-[#0d5c3a] px-4 py-2 text-sm font-semibold text-white">Create</button>
+                            </div>
+                        </form>
+                    </section>
+                @elseif ($pageType === 'author-create')
+                    <section class="max-w-lg rounded-[20px] border border-slate-200 bg-white p-6 shadow-sm">
+                        <h2 class="text-lg font-bold text-[#1b2433]">New author</h2>
+                        <form method="POST" action="{{ route('admin.authors.store') }}" enctype="multipart/form-data" class="mt-4 space-y-4">
+                            @csrf
+                            <div>
+                                <label class="text-sm font-medium text-slate-700">Full name</label>
+                                <input class="form-input" type="text" name="name" value="{{ old('name') }}" required>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-slate-700">Profile photo</label>
+                                <input class="form-input" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+                            </div>
+                            <div class="flex gap-2">
+                                <a href="{{ route('admin.authors') }}" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">Back</a>
+                                <button type="submit" class="rounded-xl bg-[#0d5c3a] px-4 py-2 text-sm font-semibold text-white">Create author</button>
+                            </div>
+                        </form>
+                    </section>
+                @elseif ($pageType === 'gallery-create')
+                    <section class="max-w-lg rounded-[20px] border border-slate-200 bg-white p-6 shadow-sm">
+                        <h2 class="text-lg font-bold text-[#1b2433]">Add media</h2>
+                        <form method="POST" action="{{ route('admin.gallery.store') }}" enctype="multipart/form-data" class="mt-4 space-y-4">
+                            @csrf
+                            <div>
+                                <label class="text-sm font-medium text-slate-700">Media file</label>
+                                <input class="form-input" type="file" name="media" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip">
+                                <p class="mt-2 text-xs text-[#51657c]">Images, videos, audio or documents up to 20 MB.</p>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-slate-700">Media type</label>
+                                <select class="form-input" name="media_type">
+                                    <option value="" @selected(old('media_type', '') === '')>Auto-detect</option>
+                                    @foreach ($mediaTypes as $mediaTypeOption)
+                                        <option value="{{ $mediaTypeOption }}" @selected(old('media_type') === $mediaTypeOption)>{{ ucfirst($mediaTypeOption) }}</option>
+                                    @endforeach
+                                </select>
+                                <p class="mt-2 text-xs text-[#51657c]">Choose Video to show it in the homepage video section when published.</p>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-slate-700">Or media URL</label>
+                                <input class="form-input" type="url" name="image_url" value="{{ old('image_url') }}">
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-slate-700">Title</label>
+                                <input class="form-input" type="text" name="title" value="{{ old('title') }}" required>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-slate-700">Slug</label>
+                                <input class="form-input" type="text" name="slug" value="{{ old('slug') }}" required>
+                            </div>
+                            <div class="flex gap-2">
+                                <a href="{{ route('admin.gallery') }}" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">Back</a>
+                                <button type="submit" class="rounded-xl bg-[#0d5c3a] px-4 py-2 text-sm font-semibold text-white">Upload</button>
+                            </div>
+                        </form>
+                    </section>
                 @elseif ($pageType === 'articles')
                     @include('admin.partials.articles-panel')
                 @elseif ($pageType === 'advertisements')
@@ -287,7 +432,8 @@
                         </form>
                     </section>
                 @elseif ($pageType === 'authors')
-                    <div id="authorComposer" class="{{ $errors->any() ? '' : 'hidden' }} mt-6 rounded-[20px] border border-slate-200 bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.05)] sm:p-7">
+                    <div id="authorComposer" class="{{ $errors->any() ? 'flex' : 'hidden' }} fixed inset-0 z-[70] items-center justify-center bg-slate-950/55 p-4" onclick="if (event.target === this) toggleAuthorComposer()">
+                        <div class="w-full max-w-2xl rounded-2xl bg-white p-5 shadow-2xl sm:p-7" onclick="event.stopPropagation()">
                         <h2 class="mb-5 text-lg font-bold text-[#1b2433]">Add author profile</h2>
                         <form method="POST" action="{{ route('admin.authors.store') }}" enctype="multipart/form-data" class="grid gap-4 sm:grid-cols-2">
                             @csrf
@@ -302,9 +448,10 @@
                             </div>
                             <div class="flex items-end gap-3 sm:col-span-2">
                                 <button type="submit" class="rounded-xl bg-[#173b27] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#214d35]">Create author</button>
-                                <button type="button" onclick="document.getElementById('authorComposer').classList.add('hidden')" class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+                                <button type="button" onclick="toggleAuthorComposer()" class="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
                             </div>
                         </form>
+                        </div>
                     </div>
                     <section class="mt-6 overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-[0_10px_22px_rgba(19,41,26,0.05)]">
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
@@ -385,27 +532,6 @@
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100 text-sm">
-                                    <tr id="category-create-row" class="hidden">
-                                        <td colspan="8" class="p-0 border-b border-slate-100">
-                                            <div class="bg-red-50/50 px-5 py-4">
-                                                <form method="POST" action="{{ route('admin.categories.store') }}" class="flex flex-wrap items-end gap-4">
-                                                    @csrf
-                                                    <div class="flex-1 min-w-[200px]">
-                                                        <label class="text-xs font-semibold text-slate-700">Name</label>
-                                                        <input class="form-input mt-1 block w-full rounded-xl border-slate-200" type="text" name="name" required placeholder="New Category Name">
-                                                    </div>
-                                                    <div class="flex-1 min-w-[200px]">
-                                                        <label class="text-xs font-semibold text-slate-700">Slug</label>
-                                                        <input class="form-input mt-1 block w-full rounded-xl border-slate-200" type="text" name="slug" required placeholder="new-category-slug">
-                                                    </div>
-                                                    <div class="flex gap-2">
-                                                        <button type="submit" class="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Create</button>
-                                                        <button type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50" onclick="document.getElementById('category-create-row').classList.add('hidden')">Cancel</button>
-                                                    </div>
-                                                </form>
-                                            </div>
-                                        </td>
-                                    </tr>
                                     @forelse ($items as $cat)
                                     @php
                                         $colors = [
@@ -464,6 +590,26 @@
                                     @endforelse
                                 </tbody>
                             </table>
+                        </div>
+                        <div id="categoryComposer" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/55 p-4" onclick="if (event.target === this) toggleCategoryComposer()">
+                            <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl" onclick="event.stopPropagation()">
+                                <h2 class="text-lg font-bold text-[#1b2433]">Add a category</h2>
+                                <form method="POST" action="{{ route('admin.categories.store') }}" class="mt-4 space-y-4">
+                                    @csrf
+                                    <div>
+                                        <label class="text-sm font-medium text-slate-700">Name</label>
+                                        <input class="form-input" type="text" name="name" required placeholder="Category name">
+                                    </div>
+                                    <div>
+                                        <label class="text-sm font-medium text-slate-700">Slug</label>
+                                        <input class="form-input" type="text" name="slug" required placeholder="category-slug">
+                                    </div>
+                                    <div class="flex justify-end gap-2">
+                                        <button type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600" onclick="toggleCategoryComposer()">Cancel</button>
+                                        <button type="submit" class="rounded-xl bg-[#0d5c3a] px-4 py-2 text-sm font-semibold text-white">Create</button>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
 
                         {{-- Pagination --}}
@@ -646,8 +792,12 @@
                             @include('admin.partials.pagination', ['paginator' => $items, 'ariaLabel' => 'Gallery pagination'])
                         </div>
 
-                        <div class="rounded-[20px] bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.04)]">
-                            <div class="mb-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#51657c]">Upload media</div>
+                        <div id="galleryUploadModal" class="{{ $errors->any() ? 'flex' : 'hidden' }} fixed inset-0 z-[70] items-center justify-center bg-slate-950/55 p-4" onclick="if (event.target === this) toggleGalleryComposer()">
+                        <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl" onclick="event.stopPropagation()">
+                            <div class="mb-4 flex items-center justify-between">
+                                <div class="text-lg font-bold text-[#1b2433]">Add media</div>
+                                <button type="button" onclick="toggleGalleryComposer()" class="rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold">Close</button>
+                            </div>
                             <form method="POST" action="{{ route('admin.gallery.store') }}" enctype="multipart/form-data" class="space-y-4">
                                 @csrf
                                 <div>
@@ -686,6 +836,7 @@
                                 </div>
                                 <button type="submit" class="w-full rounded-xl bg-[#173b27] px-4 py-3 text-sm font-semibold text-white hover:bg-[#214d35]">Upload media</button>
                             </form>
+                        </div>
                         </div>
                     </div>
 
@@ -1063,24 +1214,6 @@
                         </div>
                         @include('admin.partials.pagination', ['paginator' => $items, 'ariaLabel' => 'Reports pagination'])
                     </div>
-                @elseif ($pageType === 'homepage-header')
-                    <section class="mt-6 max-w-3xl rounded-[20px] bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.04)] sm:p-7">
-                        <div class="mb-6 border-b border-slate-100 pb-4">
-                            <h2 class="text-lg font-bold text-[#1b2433]">Homepage date and advertisements</h2>
-                            <p class="mt-1 text-sm text-[#51657c]">When the date is off, up to two active Header center advertisements will appear between the logo and social links.</p>
-                        </div>
-                        <form method="POST" action="{{ route('admin.settings.homepage-header.update') }}" class="space-y-5">
-                            @csrf
-                            <label for="show-bikram-sambat-date" class="flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                                <input id="show-bikram-sambat-date" type="checkbox" name="show_bikram_sambat_date" value="1" @checked($homepageBikramSambatDateEnabled) class="mt-1 h-4 w-4 rounded border-slate-300 text-[#2f7d4d] focus:ring-[#2f7d4d]">
-                                <span>
-                                    <span class="block text-sm font-semibold text-[#1b2433]">Show English day and Bikram Sambat date</span>
-                                    <span class="mt-1 block text-sm text-[#51657c]">Enabled by default. Turn this off to show homepage header advertisements instead.</span>
-                                </span>
-                            </label>
-                            <button type="submit" class="rounded-xl bg-[#173b27] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#214d35]">Save settings</button>
-                        </form>
-                    </section>
                 @elseif ($pageType === 'general-settings')
                     <form method="POST" action="{{ route('admin.settings.general.update') }}" class="max-w-3xl space-y-4">
                         @csrf
@@ -1575,19 +1708,27 @@
     </div>
 
     <script>
-        function toggleGalleryComposer() {
-            const panel = document.getElementById('galleryComposer');
-            const button = document.getElementById('galleryCreateButton');
-            if (!panel || !button) return;
-
-            const isOpening = panel.classList.contains('hidden');
-            panel.classList.toggle('hidden', !isOpening);
-            button.setAttribute('aria-expanded', String(isOpening));
-
-            if (isOpening) {
-                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                panel.querySelector('input[name="title"]')?.focus();
+        function togglePopup(id) {
+            const panel = document.getElementById(id);
+            if (!panel) return;
+            const opening = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !opening);
+            panel.classList.toggle('flex', opening);
+            if (opening) {
+                panel.querySelector('input, select, textarea')?.focus();
             }
+        }
+
+        function toggleGalleryComposer() {
+            togglePopup('galleryUploadModal');
+        }
+
+        function toggleAuthorComposer() {
+            togglePopup('authorComposer');
+        }
+
+        function toggleCategoryComposer() {
+            togglePopup('categoryComposer');
         }
 
         function openArticleViewModal(trigger) {

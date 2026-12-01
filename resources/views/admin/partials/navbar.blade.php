@@ -104,7 +104,7 @@
                 </div>
                 <div class="flex flex-col text-left leading-tight">
                     <span class="text-[9px] font-bold uppercase tracking-[0.16em] text-[#15803D]">नेपाली पात्रो (वि.सं.)</span>
-                    <span id="navNepaliDate" class="text-xs font-bold text-[#166534]">२०८३ असोज ११</span>
+                    <span id="navNepaliDate" class="text-xs font-bold text-[#166534]">{{ \App\Services\BikramSambat::fromGregorian(now())['formatted'] ?? '' }}</span>
                     <span id="navNepaliWeekday" class="text-[10px] font-medium text-[#15803D]">आइतबार</span>
                 </div>
             </div>

@@ -160,12 +160,6 @@
                         <span>Website Settings</span>
                     </a>
 
-                    <a href="{{ route('admin.settings.homepage-header') }}" 
-                       class="sidebar-item {{ request()->routeIs('admin.settings.homepage-header*') ? 'active bg-white/15 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs transition">
-                        <span>📅</span>
-                        <span>Header Date / Ads</span>
-                    </a>
-
                     <a href="{{ route('admin.settings.admins') }}" 
                        class="sidebar-item {{ request()->routeIs('admin.settings.admins*') ? 'active bg-white/15 text-white font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }} flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs transition">
                         <span>🛡️</span>

@@ -71,7 +71,7 @@
     <div class="flex flex-col items-center justify-center gap-0.5 border-l border-slate-200 px-3 sm:px-4">
         <img src="{{ asset('image/fev icon.png') }}" alt="Admin avatar" class="h-5 w-5 rounded-full object-cover ring-1 ring-slate-200 shadow-sm">
         <span class="block max-w-[110px] truncate text-[12px] font-semibold leading-none text-slate-700">
-            KB Bhurtel
+            {{ Auth::user()->name ?? 'Admin User' }}
         </span>
     </div>
     </div>
