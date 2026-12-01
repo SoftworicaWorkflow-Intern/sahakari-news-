@@ -265,7 +265,7 @@
                         <form method="POST" action="{{ route('admin.authors.update', $authorProfile->id) }}" enctype="multipart/form-data" class="max-w-2xl space-y-5">
                             @csrf
                             <div class="flex items-center gap-4">
-                                <img src="{{ $authorProfile->photo_path ? asset('storage/'.$authorProfile->photo_path) : asset('image/default-author.svg') }}" alt="" class="h-20 w-20 rounded-full border border-slate-200 object-cover shadow-sm">
+                                <img src="{{ $authorProfile->photo_path ? asset('storage/'.$authorProfile->photo_path) : asset('image/default-author.svg') }}" alt="" class="h-16 w-16 rounded-full border border-slate-200 object-cover shadow-sm">
                                 <div>
                                     <h2 class="text-lg font-bold text-[#1b2433]">Edit author profile</h2>
                                     <p class="mt-1 text-sm text-[#51657c]">Upload a new image only if you want to replace the current one.</p>
@@ -324,7 +324,7 @@
                                         <tr class="transition hover:bg-slate-50/80">
                                             <td class="px-5 py-3.5">
                                                 <div class="flex items-center gap-3">
-                                                    <img src="{{ $author->photo_path ? asset('storage/'.$author->photo_path) : asset('image/default-author.svg') }}" alt="{{ $author->name }}" class="h-11 w-11 rounded-full border border-slate-200 bg-slate-100 object-cover shadow-sm">
+                                                    <img src="{{ $author->photo_path ? asset('storage/'.$author->photo_path) : asset('image/default-author.svg') }}" alt="{{ $author->name }}" class="h-9 w-9 rounded-full border border-slate-200 bg-slate-100 object-cover shadow-sm">
                                                     <span class="font-semibold text-slate-800">{{ $author->name }}</span>
                                                 </div>
                                             </td>
