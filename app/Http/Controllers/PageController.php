@@ -609,6 +609,8 @@ class PageController extends Controller
     private function newsCardData(News $story): array
     {
         $categorySlug = $story->category?->slug ?: 'sahakari-samachar';
+        $mediaType = in_array($story->media_type, self::MEDIA_TYPES, true) ? $story->media_type : 'image';
+        $mediaUrl = $this->resolveStoryImage($story->image_url, $categorySlug);
 
         return [
             'id' => $story->id,
@@ -629,7 +631,9 @@ class PageController extends Controller
             'date' => $story->created_at?->format('M d, Y') ?? '',
             'reading_time' => $story->readTime(),
             'views' => (int) $story->views,
-            'image' => $this->resolveStoryImage($story->image_url, $categorySlug),
+            'image' => $mediaType === 'video' ? $this->defaultStoryImage($categorySlug) : $mediaUrl,
+            'media_type' => $mediaType,
+            'media_url' => $mediaUrl,
             'featured' => (bool) $story->featured,
             'is_breaking' => (bool) $story->is_breaking,
             'badge' => $story->category?->name ?? 'समाचार',
@@ -1100,7 +1104,13 @@ class PageController extends Controller
                 $databaseStories->getCollection()->map(fn (News $story): array => $this->newsCardData($story))
             );
             $heroImage = $this->resolveStoryImage(
-                $databaseCategory->news()->where('status', 'published')->orderByDesc('views')->value('image_url'),
+                $databaseCategory->news()
+                    ->where('status', 'published')
+                    ->where(function ($query) {
+                        $query->where('media_type', 'image')->orWhereNull('media_type');
+                    })
+                    ->orderByDesc('views')
+                    ->value('image_url'),
                 $databaseCategory->slug
             );
 

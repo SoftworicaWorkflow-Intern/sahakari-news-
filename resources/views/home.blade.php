@@ -128,7 +128,13 @@
             @if ($featured)
                 <article class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-slate-900">
                     <div class="relative">
-                        <img src="{{ $featured['image'] }}" alt="{{ $featured['title'] }}" class="aspect-[16/9] h-auto w-full object-cover transition duration-300 group-hover:scale-[1.02]">
+                        @include('partials.story-media', [
+                            'mediaType' => $featured['media_type'] ?? 'image',
+                            'mediaUrl' => $featured['media_url'] ?? null,
+                            'imageUrl' => $featured['image'],
+                            'title' => $featured['title'],
+                            'mediaClass' => 'aspect-[16/9] h-auto w-full object-cover transition duration-300 group-hover:scale-[1.02]',
+                        ])
                         <div class="absolute right-4 top-4 flex items-center gap-2 rounded-full bg-[#1b2b1a]/70 px-3 py-1 text-xs text-white backdrop-blur-sm">
                             <span>{{ $featured['reading_time'] }}</span>
                         </div>
@@ -152,7 +158,13 @@
                 @foreach($sideFeatures as $item)
                     <article class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-white/10 dark:bg-slate-900 sm:flex-row">
                         <div class="relative shrink-0 sm:w-40">
-                            <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="aspect-[16/10] h-auto w-full rounded-xl object-cover sm:aspect-auto sm:h-28">
+                            @include('partials.story-media', [
+                                'mediaType' => $item['media_type'] ?? 'image',
+                                'mediaUrl' => $item['media_url'] ?? null,
+                                'imageUrl' => $item['image'],
+                                'title' => $item['title'],
+                                'mediaClass' => 'aspect-[16/10] h-auto w-full rounded-xl object-cover sm:aspect-auto sm:h-28',
+                            ])
                             <div class="absolute right-4 top-4 flex items-center gap-2 rounded-full bg-[#1b2b1a]/70 px-2.5 py-1 text-[11px] text-white backdrop-blur-sm">
                                 <span>{{ $item['reading_time'] }}</span>
                             </div>
@@ -194,7 +206,13 @@
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @foreach($latest as $item)
                 <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-slate-900">
-                    <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.03]">
+                    @include('partials.story-media', [
+                        'mediaType' => $item['media_type'] ?? 'image',
+                        'mediaUrl' => $item['media_url'] ?? null,
+                        'imageUrl' => $item['image'],
+                        'title' => $item['title'],
+                        'mediaClass' => 'aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.03]',
+                    ])
                     <div class="flex flex-1 flex-col p-5">
                         <span class="inline-flex w-fit rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-400/10 dark:text-amber-300">{{ $item['category'] }}</span>
                         <h3 class="mt-2 font-display text-lg font-bold leading-snug text-slate-900 line-clamp-2 dark:text-white">
@@ -264,7 +282,13 @@
             @foreach(array_slice($trending, 0, 5) as $item)
                 <article class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md dark:border-white/10 dark:bg-slate-900">
                     <div class="relative overflow-hidden rounded-xl aspect-[16/10]">
-                        <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+                        @include('partials.story-media', [
+                            'mediaType' => $item['media_type'] ?? 'image',
+                            'mediaUrl' => $item['media_url'] ?? null,
+                            'imageUrl' => $item['image'],
+                            'title' => $item['title'],
+                            'mediaClass' => 'h-full w-full object-cover transition duration-300 group-hover:scale-105',
+                        ])
                     </div>
                     <span class="mt-3 inline-block text-xs font-bold text-emerald-600 dark:text-emerald-400">{{ $item['category'] }}</span>
                     <h3 class="mt-1 font-bold text-sm leading-snug line-clamp-2 text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
@@ -313,7 +337,13 @@
                 <div class="mt-4 space-y-4">
                     @foreach($cooperativeNews as $item)
                         <div class="flex items-center gap-3">
-                            <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="h-16 w-20 rounded-lg object-cover shrink-0">
+                            @include('partials.story-media', [
+                                'mediaType' => $item['media_type'] ?? 'image',
+                                'mediaUrl' => $item['media_url'] ?? null,
+                                'imageUrl' => $item['image'],
+                                'title' => $item['title'],
+                                'mediaClass' => 'h-16 w-20 rounded-lg object-cover shrink-0',
+                            ])
                             <div>
                                 <h4 class="text-sm font-bold leading-tight line-clamp-2">
                                     <a href="{{ route('news.show', $item['slug']) }}" class="hover:text-emerald-700 dark:text-slate-100">{{ $item['title'] }}</a>
@@ -338,7 +368,13 @@
                 <div class="mt-4 space-y-4">
                     @foreach($financialNews as $item)
                         <div class="flex items-center gap-3">
-                            <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="h-16 w-20 rounded-lg object-cover shrink-0">
+                            @include('partials.story-media', [
+                                'mediaType' => $item['media_type'] ?? 'image',
+                                'mediaUrl' => $item['media_url'] ?? null,
+                                'imageUrl' => $item['image'],
+                                'title' => $item['title'],
+                                'mediaClass' => 'h-16 w-20 rounded-lg object-cover shrink-0',
+                            ])
                             <div>
                                 <h4 class="text-sm font-bold leading-tight line-clamp-2">
                                     <a href="{{ route('news.show', $item['slug']) }}" class="hover:text-blue-700 dark:text-slate-100">{{ $item['title'] }}</a>
@@ -424,7 +460,7 @@
         @if ($homeVideos->isNotEmpty())
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($homeVideos as $video)
-                    <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-slate-900">
+                    <article data-home-video-item class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-slate-900">
                         <div class="aspect-video overflow-hidden rounded-xl bg-slate-950">
                             <video controls preload="metadata" playsinline aria-label="Play video: {{ $video->title }}" class="h-full w-full rounded-xl object-contain">
                                 <source src="{{ $video->image_url }}">

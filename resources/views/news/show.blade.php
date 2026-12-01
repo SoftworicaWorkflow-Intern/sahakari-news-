@@ -51,7 +51,13 @@
 
                 {{-- Featured Image --}}
                 <div class="mt-6 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
-                    <img src="{{ $article['image'] }}" alt="{{ $article['title'] }}" class="aspect-[16/9] w-full object-contain">
+                    @include('partials.story-media', [
+                        'mediaType' => $article['media_type'] ?? 'image',
+                        'mediaUrl' => $article['media_url'] ?? null,
+                        'imageUrl' => $article['image'],
+                        'title' => $article['title'],
+                        'mediaClass' => 'aspect-[16/9] w-full object-contain',
+                    ])
                 </div>
 
                 {{-- Excerpt & Full Content --}}
@@ -163,7 +169,13 @@
                     <div class="mt-4 space-y-4">
                         @foreach ($related as $rItem)
                             <div class="group flex gap-3">
-                                <img src="{{ $rItem['image'] }}" alt="{{ $rItem['title'] }}" class="h-16 w-20 shrink-0 rounded-lg object-cover">
+                                @include('partials.story-media', [
+                                    'mediaType' => $rItem['media_type'] ?? 'image',
+                                    'mediaUrl' => $rItem['media_url'] ?? null,
+                                    'imageUrl' => $rItem['image'],
+                                    'title' => $rItem['title'],
+                                    'mediaClass' => 'h-16 w-20 shrink-0 rounded-lg object-cover',
+                                ])
                                 <div>
                                     <h4 class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-700 line-clamp-2">
                                         <a href="{{ route('news.show', $rItem['slug']) }}">{{ $rItem['title'] }}</a>
@@ -224,15 +236,22 @@
                 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($recommendedForYou as $recItem)
                         <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#0d5c3a]/40 hover:shadow-md dark:border-white/10 dark:bg-slate-900">
-                            <a href="{{ route('news.show', $recItem['slug']) }}" class="relative block aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
-                                <img src="{{ $recItem['image'] }}"
-                                     alt="{{ $recItem['title'] }}"
-                                     loading="lazy"
-                                     class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
-                                <span class="absolute left-3 top-3 rounded-full bg-[#0d5c3a]/90 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm backdrop-blur-xs">
+                            <div class="relative block aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
+                                @include('partials.story-media', [
+                                    'mediaType' => $recItem['media_type'] ?? 'image',
+                                    'mediaUrl' => $recItem['media_url'] ?? null,
+                                    'imageUrl' => $recItem['image'],
+                                    'title' => $recItem['title'],
+                                    'loading' => 'lazy',
+                                    'mediaClass' => 'h-full w-full object-cover transition duration-300 group-hover:scale-105',
+                                ])
+                                @if (($recItem['media_type'] ?? 'image') !== 'video')
+                                    <a href="{{ route('news.show', $recItem['slug']) }}" aria-label="Open story: {{ $recItem['title'] }}" class="absolute inset-0 z-10"></a>
+                                @endif
+                                <span class="absolute left-3 top-3 z-20 rounded-full bg-[#0d5c3a]/90 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm backdrop-blur-xs">
                                     {{ $recItem['category'] }}
                                 </span>
-                            </a>
+                            </div>
 
                             <div class="flex flex-1 flex-col justify-between p-4 sm:p-5">
                                 <h3 class="font-display text-base font-bold leading-snug text-slate-900 transition group-hover:text-[#0d5c3a] dark:text-white dark:group-hover:text-emerald-300 line-clamp-2">
@@ -270,15 +289,22 @@
                 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($missedStories as $mStory)
                         <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#F4B942] hover:shadow-md dark:border-white/10 dark:bg-slate-900">
-                            <a href="{{ route('news.show', $mStory['slug']) }}" class="relative block aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
-                                <img src="{{ $mStory['image'] }}"
-                                     alt="{{ $mStory['title'] }}"
-                                     loading="lazy"
-                                     class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
-                                <span class="absolute left-3 top-3 rounded-full bg-[#0f2942]/90 px-2.5 py-1 text-[11px] font-bold text-[#F4B942] shadow-sm backdrop-blur-xs">
+                            <div class="relative block aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
+                                @include('partials.story-media', [
+                                    'mediaType' => $mStory['media_type'] ?? 'image',
+                                    'mediaUrl' => $mStory['media_url'] ?? null,
+                                    'imageUrl' => $mStory['image'],
+                                    'title' => $mStory['title'],
+                                    'loading' => 'lazy',
+                                    'mediaClass' => 'h-full w-full object-cover transition duration-300 group-hover:scale-105',
+                                ])
+                                @if (($mStory['media_type'] ?? 'image') !== 'video')
+                                    <a href="{{ route('news.show', $mStory['slug']) }}" aria-label="Open story: {{ $mStory['title'] }}" class="absolute inset-0 z-10"></a>
+                                @endif
+                                <span class="absolute left-3 top-3 z-20 rounded-full bg-[#0f2942]/90 px-2.5 py-1 text-[11px] font-bold text-[#F4B942] shadow-sm backdrop-blur-xs">
                                     {{ $mStory['category'] }}
                                 </span>
-                            </a>
+                            </div>
 
                             <div class="flex flex-1 flex-col justify-between p-4 sm:p-5">
                                 <h3 class="font-display text-base font-bold leading-snug text-slate-900 transition group-hover:text-[#0d5c3a] dark:text-white dark:group-hover:text-emerald-300 line-clamp-2">

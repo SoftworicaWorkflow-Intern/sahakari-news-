@@ -380,6 +380,7 @@ class AdminSectionManagementTest extends TestCase
             ->get('/admin/gallery/create')
             ->assertOk()
             ->assertSee('name="media_type"', false)
+            ->assertSee('name="category_id"', false)
             ->assertSee('<option value="video"', false);
     }
 
@@ -489,12 +490,18 @@ class AdminSectionManagementTest extends TestCase
 
     public function test_gallery_uses_selected_video_type_for_url_without_a_video_extension(): void
     {
+        $category = Category::create([
+            'name' => 'Cooperative news',
+            'slug' => 'cooperative-news',
+        ]);
+
         $this->actingAs($this->admin())
             ->post('/admin/gallery', [
                 'title' => 'Cooperative interview',
                 'slug' => 'cooperative-interview-url',
                 'image_url' => 'https://example.com/stream?id=interview',
                 'media_type' => 'video',
+                'category_id' => $category->id,
             ])
             ->assertRedirect('/admin/gallery');
 
@@ -502,9 +509,20 @@ class AdminSectionManagementTest extends TestCase
             'slug' => 'cooperative-interview-url',
             'media_type' => 'video',
             'image_url' => 'https://example.com/stream?id=interview',
+            'category_id' => $category->id,
         ]);
 
         $this->get('/')
+            ->assertSee('data-story-media="video"', false)
+            ->assertSee('data-home-video-item', false)
+            ->assertSee('<source src="https://example.com/stream?id=interview"', false);
+
+        $this->get('/category/cooperative-news')
+            ->assertSee('data-story-media="video"', false)
+            ->assertSee('<source src="https://example.com/stream?id=interview"', false);
+
+        $this->get('/news/cooperative-interview-url')
+            ->assertSee('data-story-media="video"', false)
             ->assertSee('<source src="https://example.com/stream?id=interview"', false);
     }
 

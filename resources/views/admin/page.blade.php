@@ -381,11 +381,20 @@
                                         <option value="{{ $mediaTypeOption }}" @selected(old('media_type') === $mediaTypeOption)>{{ ucfirst($mediaTypeOption) }}</option>
                                     @endforeach
                                 </select>
-                                <p class="mt-2 text-xs text-[#51657c]">Choose Video to show it in the homepage video section when published.</p>
+                                <p class="mt-2 text-xs text-[#51657c]">Published videos appear in the video section and regular article feeds.</p>
                             </div>
                             <div>
                                 <label class="text-sm font-medium text-slate-700">Or media URL</label>
                                 <input class="form-input" type="url" name="image_url" value="{{ old('image_url') }}">
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-slate-700">Category</label>
+                                <select class="form-input" name="category_id">
+                                    <option value="">Uncategorized</option>
+                                    @foreach ($categories as $category)
+                                        <option value="{{ $category->id }}" @selected((string) old('category_id') === (string) $category->id)>{{ $category->name }}</option>
+                                    @endforeach
+                                </select>
                             </div>
                             <div>
                                 <label class="text-sm font-medium text-slate-700">Title</label>

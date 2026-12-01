@@ -37,7 +37,13 @@
             <div class="space-y-4">
                 @forelse($results as $item)
                     <article class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50/50 p-4 sm:flex-row hover:border-emerald-500/50 transition dark:border-slate-800 dark:bg-slate-800/40">
-                        <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" class="h-28 w-full rounded-lg object-cover sm:w-36 shrink-0">
+                        @include('partials.story-media', [
+                            'mediaType' => $item['media_type'] ?? 'image',
+                            'mediaUrl' => $item['media_url'] ?? null,
+                            'imageUrl' => $item['image'],
+                            'title' => $item['title'],
+                            'mediaClass' => 'h-28 w-full rounded-lg object-cover sm:w-36 shrink-0',
+                        ])
                         <div class="flex-1 flex flex-col justify-between">
                             <div>
                                 <span class="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{{ $item['category'] }}</span>

@@ -30,7 +30,13 @@
             <article class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:border-white/10 dark:bg-slate-900">
                 <div>
                     <div class="relative aspect-[16/10] overflow-hidden rounded-xl">
-                        <img src="{{ $article['image'] }}" alt="{{ $article['title'] }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                        @include('partials.story-media', [
+                            'mediaType' => $article['media_type'] ?? 'image',
+                            'mediaUrl' => $article['media_url'] ?? null,
+                            'imageUrl' => $article['image'],
+                            'title' => $article['title'],
+                            'mediaClass' => 'h-full w-full object-cover transition duration-500 group-hover:scale-105',
+                        ])
                         <span class="absolute left-2.5 top-2.5 rounded-md bg-slate-900/80 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur">
                             {{ $article['category'] }}
                         </span>
