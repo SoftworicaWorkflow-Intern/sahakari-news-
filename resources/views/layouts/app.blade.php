@@ -44,45 +44,49 @@
                 </div>
             </div>
 
-            {{-- Compact Masthead: Logo, Social, Ads & Mobile Toggle --}}
+            {{-- Compact Masthead: Left Logo, Center Ads, Right Social & Mobile Toggle --}}
             <header class="border-b border-slate-200/90 bg-white text-slate-900 dark:border-white/10 dark:bg-[#0b1524] dark:text-[#f8fafc]">
-                <div class="flex w-full items-center justify-between gap-3 px-3 py-2 sm:gap-4 sm:px-6 lg:px-8">
-                    <a href="{{ route('home') }}" class="group flex shrink-0 items-center">
+                <div class="flex w-full flex-wrap items-center justify-between gap-3 px-3 py-2 sm:px-6 md:flex-nowrap md:gap-4 lg:px-8">
+                    {{-- Left: Logo --}}
+                    <a href="{{ route('home') }}" class="group flex min-w-0 shrink-0 items-center">
                         @php($siteLogoPath = $siteLogo ?? 'image/logo.png')
                         @php($resolvedSiteLogo = str_starts_with($siteLogoPath, 'http') ? $siteLogoPath : asset(ltrim($siteLogoPath, '/')).'?v=20261201-3')
-                        <img src="{{ $resolvedSiteLogo }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="h-12 w-auto max-w-[300px] object-contain object-left sm:h-14 sm:max-w-[360px] md:h-[72px] md:max-w-[440px]">
+                        <img src="{{ $resolvedSiteLogo }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="h-10 w-auto max-w-[46vw] object-contain object-left sm:h-12 sm:max-w-[260px] md:h-14 md:max-w-[300px] lg:h-[68px] lg:max-w-[360px]">
                     </a>
 
-                    <div class="ml-auto flex items-center gap-2.5 sm:gap-3">
-                        <div aria-label="Social media" class="hidden items-center gap-1.5 sm:flex">
-                            <a href="{{ $facebookUrl ?? 'https://www.facebook.com/' }}" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook" class="flex h-8 w-8 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-sm ring-1 ring-black/5 transition duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#F4B942]">
+                    {{-- Center: Responsive Header Ad --}}
+                    @if (! ($showHomepageBikramSambatDate ?? true) && ($homepageHeaderAdvertisements ?? collect())->isNotEmpty())
+                        <div class="order-3 w-full md:order-2 md:min-w-0 md:flex-1 md:px-3">
+                            <div class="w-full">
+                                @include('partials.advertisement-placement', [
+                                    'advertisements' => $homepageHeaderAdvertisements,
+                                    'limit' => 1,
+                                    'containerClass' => 'w-full',
+                                    'placementPosition' => 'header',
+                                ])
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Right: Social Icons & Mobile Toggle --}}
+                    <div class="order-2 ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 md:order-3 md:ml-0">
+                        <div aria-label="Social media" class="flex shrink-0 items-center gap-1 sm:gap-1.5">
+                            <a href="{{ $facebookUrl ?? 'https://www.facebook.com/' }}" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook" class="flex h-7 w-7 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-sm ring-1 ring-black/5 transition duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#F4B942] sm:h-8 sm:w-8">
                                 <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
                             </a>
-                            <a href="{{ $twitterUrl ?? 'https://x.com/' }}" target="_blank" rel="noopener noreferrer" title="X" aria-label="X" class="flex h-8 w-8 items-center justify-center rounded-full bg-black text-white shadow-sm ring-1 ring-black/5 transition duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#F4B942]">
+                            <a href="{{ $twitterUrl ?? 'https://x.com/' }}" target="_blank" rel="noopener noreferrer" title="X" aria-label="X" class="flex h-7 w-7 items-center justify-center rounded-full bg-black text-white shadow-sm ring-1 ring-black/5 transition duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#F4B942] sm:h-8 sm:w-8">
                                 <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
                             </a>
-                            <a href="{{ $youtubeUrl ?? 'https://www.youtube.com/' }}" target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube" class="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF0000] text-white shadow-sm ring-1 ring-black/5 transition duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#F4B942]">
+                            <a href="{{ $youtubeUrl ?? 'https://www.youtube.com/' }}" target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube" class="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF0000] text-white shadow-sm ring-1 ring-black/5 transition duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-[#F4B942] sm:h-8 sm:w-8">
                                 <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
                             </a>
                         </div>
 
-                        <button type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu" class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-[#0b1f3a] transition hover:border-[#0d5c3a] hover:bg-[#0d5c3a] hover:text-white lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                        <button type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-[#0b1f3a] transition hover:border-[#0d5c3a] hover:bg-[#0d5c3a] hover:text-white lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                         </button>
                     </div>
                 </div>
-                @if (! ($showHomepageBikramSambatDate ?? true) && ($homepageHeaderAdvertisements ?? collect())->isNotEmpty())
-                    <div class="px-3 pb-3 sm:px-6 lg:px-8">
-                        <div class="mx-auto w-full max-w-[728px]">
-                            @include('partials.advertisement-placement', [
-                                'advertisements' => $homepageHeaderAdvertisements,
-                                'limit' => 1,
-                                'containerClass' => 'w-full',
-                                'placementPosition' => 'header',
-                            ])
-                        </div>
-                    </div>
-                @endif
             </header>
 
             {{-- Sticky Main Navigation Bar (Deep Green / Dark Blue / Gold Theme) --}}

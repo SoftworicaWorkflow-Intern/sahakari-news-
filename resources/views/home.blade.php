@@ -5,115 +5,65 @@
 @section('content')
 <div class="space-y-8 pb-16">
     @php
-        $heroFallbackImage = 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=1800&q=80';
-        $heroSlides = collect($heroSliderStories ?? [])->take(3)->values();
-        $heroPad = [
-            ['title' => $siteName ?? 'सहकारी खबर', 'category' => 'सहकारी समाचार', 'excerpt' => 'सहकारी, बचत तथा ऋण, र आर्थिक विकासमा आधारित तथ्यपरक नेपाली समाचार।', 'image' => $heroFallbackImage, 'slug' => null],
-            ['title' => 'सदस्य केन्द्रित सहकारी अभ्यास', 'category' => 'मुख्य समाचार', 'excerpt' => 'सुशासन, वित्तीय साक्षरता र समुदायको आर्थिक सशक्तीकरण।', 'image' => 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1800&q=80', 'slug' => null],
-            ['title' => 'सहकारीमार्फत आर्थिक विकास', 'category' => 'आर्थिक समाचार', 'excerpt' => 'बचत, ऋण र स्थानीय उद्यमलाई जोड्ने समाचार।', 'image' => 'https://images.unsplash.com/photo-1464226184884-fa280b210753?auto=format&fit=crop&w=1800&q=80', 'slug' => null],
-        ];
-        while ($heroSlides->count() < 3) {
-            $heroSlides->push($heroPad[$heroSlides->count()]);
-        }
-        $heroImages = [
-            asset('image/hero-cooperative-society.png'),
-            asset('image/hero-cooperative-meeting.png'),
-            asset('image/hero-cooperative-office.png'),
-        ];
+        $heroFallbackImage = asset('image/hero-cooperative-society.png');
+        $heroStory = $featured
+            ?? collect($heroSliderStories ?? [])->first()
+            ?? collect($latest ?? [])->first()
+            ?? [
+                'title' => $siteName ?? 'सहकारी खबर',
+                'author' => $siteName ?? 'सहकारी खबर',
+                'excerpt' => 'सहकारी, बचत तथा ऋण, र आर्थिक विकासमा आधारित तथ्यपरक नेपाली समाचार।',
+                'image' => $heroFallbackImage,
+                'slug' => null,
+            ];
     @endphp
 
-    {{-- SECTION A: HERO NEWS SLIDER --}}
-    <section data-hero-slider class="relative isolate overflow-hidden bg-[#0b1f3a] text-white" style="height: clamp(400px, 58vw, 540px);">
-        @foreach ($heroSlides as $slideIndex => $slide)
-            <div data-hero-slide @if($slideIndex > 0) aria-hidden="true" @endif class="absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none {{ $slideIndex === 0 ? 'opacity-100' : 'opacity-0' }}">
-                <img src="{{ $heroImages[$slideIndex] ?? $heroFallbackImage }}" alt="" class="h-full w-full object-cover object-center">
-                <div class="absolute inset-0 bg-gradient-to-r from-[#061424]/88 via-[#0b1f3a]/70 to-[#0b1f3a]/25"></div>
-                <div class="relative mx-auto flex h-full max-w-7xl items-center px-4 sm:px-6 lg:px-8">
-                    <div class="max-w-2xl pb-8">
-                        <span class="inline-flex items-center rounded-full bg-[#F4B942] px-3 py-1 text-[11px] font-extrabold text-[#0b1f3a]">
-                            {{ $slide['category'] ?? 'समाचार' }}
-                        </span>
-                        <h1 class="mt-3 font-display text-2xl font-extrabold leading-snug text-white sm:text-4xl lg:text-[2.6rem]">
-                            {{ $slide['title'] ?? ($siteName ?? 'सहकारी खबर') }}
-                        </h1>
-                        @if (! empty($slide['excerpt']))
-                            <p class="mt-3 line-clamp-2 max-w-xl text-sm leading-7 text-slate-200 sm:text-base">{{ \Illuminate\Support\Str::limit(strip_tags($slide['excerpt']), 140) }}</p>
-                        @endif
-                        <div class="mt-5 flex flex-wrap gap-3">
-                            @if (! empty($slide['slug']))
-                                <a href="{{ route('news.show', $slide['slug']) }}" class="rounded-full bg-[#F4B942] px-5 py-2.5 text-sm font-bold text-[#0b1f3a] shadow transition hover:bg-[#efad1e]">पूरा पढ्नुहोस्</a>
-                            @else
-                                <a href="#news" class="rounded-full bg-[#F4B942] px-5 py-2.5 text-sm font-bold text-[#0b1f3a] shadow transition hover:bg-[#efad1e]">अहिले पढ्नुहोस्</a>
-                            @endif
-                            <a href="{{ route('category.show', 'sahakari-samachar') }}" class="rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20">सहकारी समाचार</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        @endforeach
+    {{-- SECTION A: MAIN FEATURED HERO (Headline + Centered Author + Large Image + Caption/Details) --}}
+    <section class="mx-auto max-w-6xl px-4 pt-6 pb-2 sm:px-6 lg:px-8">
+        <div class="text-center">
+            <h1 class="font-display text-2xl font-black leading-tight text-[#0f2942] dark:text-white sm:text-4xl lg:text-[2.75rem]">
+                @if (! empty($heroStory['slug']))
+                    <a href="{{ route('news.show', $heroStory['slug']) }}" class="transition hover:text-[#0d5c3a] dark:hover:text-emerald-300">
+                        {{ $heroStory['title'] }}
+                    </a>
+                @else
+                    {{ $heroStory['title'] }}
+                @endif
+            </h1>
+            <p class="mt-2.5 text-sm font-semibold text-[#0d5c3a] dark:text-emerald-400 sm:text-base">
+                - {{ ! empty($heroStory['author']) ? $heroStory['author'] : ($siteName ?? 'सहकारी खबर') }}
+            </p>
+        </div>
 
-        <div role="group" aria-label="Hero image slides" class="absolute inset-x-0 bottom-6 z-10 flex justify-center gap-3">
-            <button type="button" data-hero-slide-button aria-label="Show hero image 1" aria-pressed="true" class="h-2 w-10 rounded-full bg-[#dc2626] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b5e20]"></button>
-            <button type="button" data-hero-slide-button aria-label="Show hero image 2" aria-pressed="false" class="h-2 w-10 rounded-full bg-white/70 transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b5e20]"></button>
-            <button type="button" data-hero-slide-button aria-label="Show hero image 3" aria-pressed="false" class="h-2 w-10 rounded-full bg-white/70 transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b5e20]"></button>
+        <div class="relative mt-5 overflow-hidden rounded-xl border border-slate-300 bg-slate-100 shadow-sm dark:border-white/15 dark:bg-slate-800">
+            @if (! empty($heroStory['slug']))
+                <a href="{{ route('news.show', $heroStory['slug']) }}" class="block">
+                    <img src="{{ $heroStory['image'] ?? $heroFallbackImage }}"
+                         alt="{{ $heroStory['title'] }}"
+                         class="aspect-[16/9] max-h-[520px] w-full object-cover object-center transition duration-300 hover:scale-[1.01]">
+                </a>
+            @else
+                <img src="{{ $heroStory['image'] ?? $heroFallbackImage }}"
+                     alt="{{ $heroStory['title'] }}"
+                     class="aspect-[16/9] max-h-[520px] w-full object-cover object-center">
+            @endif
+
+            <img src="{{ asset('image/fev icon.png') }}"
+                 alt="{{ $siteName ?? 'सहकारी खबर' }}"
+                 class="pointer-events-none absolute right-4 top-4 h-12 w-12 rounded-full border-2 border-[#F4B942] bg-white p-0.5 object-contain shadow-md sm:h-16 sm:w-16">
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600 dark:text-slate-300">
+            <p class="line-clamp-1 max-w-4xl font-medium">
+                {!! e(\Illuminate\Support\Str::limit(strip_tags($heroStory['excerpt'] ?? ''), 120)) !!}
+            </p>
+            @if (! empty($heroStory['slug']))
+                <a href="{{ route('news.show', $heroStory['slug']) }}" class="ml-auto shrink-0 font-bold text-[#0d5c3a] transition hover:text-[#F4B942] dark:text-emerald-400">
+                    विस्तृतमा
+                </a>
+            @endif
         </div>
     </section>
-
-    @pushOnce('scripts')
-        <script>
-            (() => {
-                const heroSlider = document.querySelector('[data-hero-slider]');
-
-                if (heroSlider) {
-                    const heroSlides = heroSlider.querySelectorAll('[data-hero-slide]');
-                    const heroSlideButtons = heroSlider.querySelectorAll('[data-hero-slide-button]');
-                    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                    let activeHeroSlide = 0;
-                    let heroSlideTimer;
-
-                    const showHeroSlide = (index) => {
-                        activeHeroSlide = index;
-
-                        heroSlides.forEach((slide, slideIndex) => {
-                            const isActive = slideIndex === activeHeroSlide;
-                            slide.classList.toggle('opacity-100', isActive);
-                            slide.classList.toggle('opacity-0', ! isActive);
-                            slide.setAttribute('aria-hidden', (! isActive).toString());
-                        });
-
-                        heroSlideButtons.forEach((button, buttonIndex) => {
-                            const isActive = buttonIndex === activeHeroSlide;
-                            button.setAttribute('aria-pressed', isActive.toString());
-                            button.classList.toggle('bg-[#dc2626]', isActive);
-                            button.classList.toggle('bg-white/70', ! isActive);
-                        });
-                    };
-
-                    const nextHeroSlide = () => {
-                        showHeroSlide((activeHeroSlide + 1) % heroSlides.length);
-                    };
-
-                    const startHeroSlideTimer = () => {
-                        if (prefersReducedMotion || heroSlides.length <= 1) {
-                            return;
-                        }
-
-                        clearInterval(heroSlideTimer);
-                        heroSlideTimer = setInterval(nextHeroSlide, 5000);
-                    };
-
-                    heroSlideButtons.forEach((button, index) => {
-                        button.addEventListener('click', () => {
-                            showHeroSlide(index);
-                            startHeroSlideTimer();
-                        });
-                    });
-
-                    startHeroSlideTimer();
-                }
-            })();
-        </script>
-    @endPushOnce
 
     {{-- SECTION B: ARTICLE-TOP ADVERTISEMENT --}}
     @if ($homeAdvertisements->has('article-top'))

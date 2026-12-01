@@ -5,7 +5,7 @@
             $isSidebar = $renderedPosition === 'sidebar';
             $isArticleTop = $renderedPosition === 'article-top';
             $isHeader = $renderedPosition === 'header';
-            $bannerAspectRatio = $isSidebar ? 'aspect-[300/250]' : ($isArticleTop ? 'aspect-[760/90]' : 'aspect-[728/90]');
+            $bannerAspectRatio = $isSidebar ? 'aspect-[300/250]' : ($isArticleTop ? 'aspect-[760/90]' : ($isHeader ? 'w-full h-[64px] sm:h-[80px] md:h-[92px]' : 'aspect-[728/90]'));
             $maxWidth = $isSidebar ? 'max-w-[300px]' : ($isArticleTop ? 'max-w-[760px]' : '');
             $objectFit = $isHeader ? 'object-cover' : 'object-contain';
         @endphp
