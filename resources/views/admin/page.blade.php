@@ -381,7 +381,7 @@
                                         <option value="{{ $mediaTypeOption }}" @selected(old('media_type') === $mediaTypeOption)>{{ ucfirst($mediaTypeOption) }}</option>
                                     @endforeach
                                 </select>
-                                <p class="mt-2 text-xs text-[#51657c]">Published videos appear in the video section and regular article feeds.</p>
+                                <p class="mt-2 text-xs text-[#51657c]">Published videos appear in the video section and media gallery.</p>
                             </div>
                             <div>
                                 <label class="text-sm font-medium text-slate-700">Or media URL</label>

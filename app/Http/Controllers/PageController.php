@@ -493,6 +493,7 @@ class PageController extends Controller
         $publishedStories = News::query()
             ->with(['category', 'authorProfile'])
             ->where('status', 'published')
+            ->where(fn ($query) => $query->whereNull('media_type')->orWhere('media_type', '!=', 'video'))
             ->latest()
             ->get();
 
@@ -722,6 +723,10 @@ class PageController extends Controller
             ->first();
 
         if ($story) {
+            if ($story->media_type === 'video') {
+                return redirect()->to(route('home').'#videos');
+            }
+
             // Increment view count
             $story->increment('views');
 
@@ -729,6 +734,7 @@ class PageController extends Controller
             $related = News::query()
                 ->with(['category', 'authorProfile'])
                 ->where('status', 'published')
+                ->where(fn ($query) => $query->whereNull('media_type')->orWhere('media_type', '!=', 'video'))
                 ->where('category_id', $story->category_id)
                 ->whereKeyNot($story->id)
                 ->latest()
@@ -739,6 +745,7 @@ class PageController extends Controller
             $mostRead = News::query()
                 ->with(['category', 'authorProfile'])
                 ->where('status', 'published')
+                ->where(fn ($query) => $query->whereNull('media_type')->orWhere('media_type', '!=', 'video'))
                 ->whereKeyNot($story->id)
                 ->orderByDesc('views')
                 ->take(6)
@@ -755,6 +762,7 @@ class PageController extends Controller
             $recommendedCollection = News::query()
                 ->with(['category', 'authorProfile'])
                 ->where('status', 'published')
+                ->where(fn ($query) => $query->whereNull('media_type')->orWhere('media_type', '!=', 'video'))
                 ->whereKeyNot($story->id)
                 ->where(function ($query) use ($story, $tagKeywords): void {
                     if ($story->category_id) {
@@ -774,6 +782,7 @@ class PageController extends Controller
                 $fillers = News::query()
                     ->with(['category', 'authorProfile'])
                     ->where('status', 'published')
+                    ->where(fn ($query) => $query->whereNull('media_type')->orWhere('media_type', '!=', 'video'))
                     ->whereNotIn('id', $existingIds)
                     ->latest()
                     ->take(6 - $recommendedCollection->count())
@@ -790,6 +799,7 @@ class PageController extends Controller
             $missedStories = News::query()
                 ->with(['category', 'authorProfile'])
                 ->where('status', 'published')
+                ->where(fn ($query) => $query->whereNull('media_type')->orWhere('media_type', '!=', 'video'))
                 ->whereNotIn('id', $excludedIds)
                 ->orderByDesc('views')
                 ->latest()
@@ -902,6 +912,7 @@ class PageController extends Controller
         $publishedStories = News::query()
             ->with(['category', 'authorProfile'])
             ->where('status', 'published')
+            ->where(fn ($query) => $query->whereNull('media_type')->orWhere('media_type', '!=', 'video'))
             ->latest()
             ->get();
 
@@ -1097,6 +1108,7 @@ class PageController extends Controller
             $databaseStories = $databaseCategory->news()
                 ->with(['category', 'authorProfile'])
                 ->where('status', 'published')
+                ->where(fn ($query) => $query->whereNull('media_type')->orWhere('media_type', '!=', 'video'))
                 ->latest()
                 ->paginate($articlesPerPage)
                 ->withQueryString();
@@ -1215,7 +1227,10 @@ class PageController extends Controller
         $sortKey = in_array($sortKey, self::ARTICLE_SORT_COLUMNS, true) ? $sortKey : '';
         $sortDirection = request('dir') === 'asc' ? 'asc' : 'desc';
 
-        $query = News::query()->with(['category', 'authorProfile'])->select('news.*');
+        $query = News::query()
+            ->with(['category', 'authorProfile'])
+            ->where(fn ($query) => $query->whereNull('news.media_type')->orWhere('news.media_type', '!=', 'video'))
+            ->select('news.*');
 
         if ($search !== '') {
             $query->where(function ($builder) use ($search) {
@@ -1264,6 +1279,7 @@ class PageController extends Controller
         }
 
         $authors = News::query()
+            ->where(fn ($query) => $query->whereNull('media_type')->orWhere('media_type', '!=', 'video'))
             ->whereNotNull('author')
             ->where('author', '!=', '')
             ->distinct()
@@ -1271,8 +1287,8 @@ class PageController extends Controller
             ->pluck('author');
 
         return $this->adminSection('Articles', 'Newsroom content and publishing pipeline', [
-            ['label' => 'Total articles', 'value' => (string) News::query()->count(), 'meta' => 'all time'],
-            ['label' => 'Drafts', 'value' => (string) News::query()->where('status', 'draft')->count(), 'meta' => 'awaiting review'],
+            ['label' => 'Total articles', 'value' => (string) News::query()->where(fn ($query) => $query->whereNull('media_type')->orWhere('media_type', '!=', 'video'))->count(), 'meta' => 'all time'],
+            ['label' => 'Drafts', 'value' => (string) News::query()->where(fn ($query) => $query->whereNull('media_type')->orWhere('media_type', '!=', 'video'))->where('status', 'draft')->count(), 'meta' => 'awaiting review'],
         ], $items, 'articles', [
             'tableColumns' => ['Thumbnail', 'Title', 'Category', 'Author', 'Status', 'Read Time', 'Views', 'Actions'],
             'categories' => Category::query()->orderBy('name')->get(),
@@ -1992,7 +2008,7 @@ class PageController extends Controller
     {
         abort_unless(Auth::user()?->isAdmin(), 403);
 
-        return $this->adminSection('Homepage header', 'Choose whether public page headers show the Bikram Sambat date; when disabled, the homepage displays header advertisements.', [], collect(), 'homepage-header', [
+        return $this->adminSection('Homepage header', 'Manage the Bikram Sambat date; active header advertisements take priority and display in the masthead.', [], collect(), 'homepage-header', [
             'homepageBikramSambatDateEnabled' => SiteSetting::homepageBikramSambatDateEnabled(),
         ]);
     }

@@ -489,7 +489,9 @@ class AuthRouteTest extends TestCase
             'media_type' => 'video',
         ]);
 
-        $this->get('/')
+        $response = $this->get('/');
+
+        $response
             ->assertOk()
             ->assertSee('aria-label="Open insight: वन निगरानी"', false)
             ->assertSee('aria-label="Open gallery image: हिमाली वन"', false)
@@ -498,6 +500,9 @@ class AuthRouteTest extends TestCase
             ->assertSee('Cooperative interview video')
             ->assertDontSee('draft-cooperative-video.mp4')
             ->assertDontSee('BigBuckBunny');
+
+        $this->assertSame(1, substr_count($response->getContent(), 'data-home-video-item'));
+        $this->assertSame(0, substr_count($response->getContent(), 'data-story-media="video"'));
     }
 
     public function test_public_gallery_only_renders_published_images(): void
@@ -521,6 +526,34 @@ class AuthRouteTest extends TestCase
         $this->get('/gallery')
             ->assertSee('/storage/media/cooperative-meeting.jpg')
             ->assertDontSee('/storage/media/cooperative-interview.mp4');
+    }
+
+    public function test_published_videos_do_not_appear_in_article_views(): void
+    {
+        $category = Category::create([
+            'name' => 'Video category',
+            'slug' => 'video-category',
+        ]);
+
+        News::create([
+            'title' => 'Video only item',
+            'slug' => 'video-only-item',
+            'category_id' => $category->id,
+            'status' => 'published',
+            'image_url' => '/storage/media/video-only-item.mp4',
+            'media_type' => 'video',
+        ]);
+
+        $this->get('/search?q=Video+only+item')
+            ->assertOk()
+            ->assertSee('0</strong>', false);
+
+        $this->get('/category/video-category')
+            ->assertOk()
+            ->assertDontSee('Video only item');
+
+        $this->get('/news/video-only-item')
+            ->assertRedirect(route('home').'#videos');
     }
 
     public function test_homepage_shows_empty_video_message_when_no_video_is_published(): void

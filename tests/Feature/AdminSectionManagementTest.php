@@ -137,6 +137,15 @@ class AdminSectionManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Forest conservation campaign')
             ->assertSee('Header center - 728 x 90');
+
+        $advertisement = Advertisement::query()
+            ->where('title', 'Forest conservation campaign')
+            ->firstOrFail();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('alt="Forest conservation campaign"', false)
+            ->assertSee('src="/storage/'.$advertisement->banner_path.'"', false);
     }
 
     public function test_admin_can_create_a_center_of_article_advertisement_that_appears_on_homepage(): void
@@ -513,17 +522,16 @@ class AdminSectionManagementTest extends TestCase
         ]);
 
         $this->get('/')
-            ->assertSee('data-story-media="video"', false)
+            ->assertDontSee('data-story-media="video"', false)
             ->assertSee('data-home-video-item', false)
             ->assertSee('<source src="https://example.com/stream?id=interview"', false);
 
         $this->get('/category/cooperative-news')
-            ->assertSee('data-story-media="video"', false)
-            ->assertSee('<source src="https://example.com/stream?id=interview"', false);
+            ->assertDontSee('data-story-media="video"', false)
+            ->assertDontSee('<source src="https://example.com/stream?id=interview"', false);
 
         $this->get('/news/cooperative-interview-url')
-            ->assertSee('data-story-media="video"', false)
-            ->assertSee('<source src="https://example.com/stream?id=interview"', false);
+            ->assertRedirect(route('home').'#videos');
     }
 
     public function test_gallery_rejects_an_unsupported_media_type(): void
@@ -816,6 +824,25 @@ class AdminSectionManagementTest extends TestCase
             ->assertDontSee('Add new article')
             // Superseded stat boxes.
             ->assertDontSee('Matching');
+    }
+
+    public function test_admin_articles_excludes_videos_that_remain_in_the_gallery(): void
+    {
+        $this->makeMedia([
+            'title' => 'Gallery-only video',
+            'slug' => 'gallery-only-video',
+            'media_type' => 'video',
+            'image_url' => 'https://example.com/gallery-only.mp4',
+        ]);
+
+        $this->actingAs($this->admin())
+            ->get('/admin/articles')
+            ->assertOk()
+            ->assertDontSee('Gallery-only video');
+
+        $this->get('/admin/gallery?type=video')
+            ->assertOk()
+            ->assertSee('Gallery-only video');
     }
 
     public function test_articles_table_exposes_sort_and_filter_controls(): void

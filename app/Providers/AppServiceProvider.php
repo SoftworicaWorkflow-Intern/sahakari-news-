@@ -59,8 +59,17 @@ class AppServiceProvider extends ServiceProvider
                 ->take(12)
                 ->get();
 
+            $homepageHeaderAdvertisements = request()->routeIs('admin.*')
+                ? new Collection
+                : Advertisement::homepageHeaderBanners();
+
+            if ($showHomepageBikramSambatDate) {
+                $homepageHeaderAdvertisements = $homepageHeaderAdvertisements
+                    ->where('position', 'header')
+                    ->values();
+            }
+
             $view->with([
-                'showHomepageBikramSambatDate' => $showHomepageBikramSambatDate,
                 'breakingTickerEnabled' => $breakingTickerEnabled,
                 'breakingHeadlines' => $breakingHeadlines,
                 'navCategories' => $navCategories,
@@ -74,9 +83,7 @@ class AppServiceProvider extends ServiceProvider
                 'facebookUrl' => SiteSetting::facebookUrl(),
                 'twitterUrl' => SiteSetting::twitterUrl(),
                 'youtubeUrl' => SiteSetting::youtubeUrl(),
-                'homepageHeaderAdvertisements' => $showHomepageBikramSambatDate || request()->routeIs('admin.*')
-                    ? new Collection
-                    : Advertisement::homepageHeaderBanners(),
+                'homepageHeaderAdvertisements' => $homepageHeaderAdvertisements,
             ]);
         });
     }

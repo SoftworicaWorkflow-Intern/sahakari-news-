@@ -55,7 +55,7 @@
                     </a>
 
                     {{-- Center: Responsive Header Ad --}}
-                    @if (! ($showHomepageBikramSambatDate ?? true) && ($homepageHeaderAdvertisements ?? collect())->isNotEmpty())
+                    @if (($homepageHeaderAdvertisements ?? collect())->isNotEmpty())
                         <div class="order-3 w-full md:order-2 md:min-w-0 md:flex-1 md:px-3">
                             <div class="w-full">
                                 @include('partials.advertisement-placement', [

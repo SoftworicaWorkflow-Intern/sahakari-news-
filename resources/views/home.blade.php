@@ -399,7 +399,7 @@
     @endif
 
     {{-- SECTION: VIDEO GALLERY --}}
-    <section class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+    <section id="videos" class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
         <div class="mb-8 flex items-end justify-between border-b-2 border-emerald-700 pb-2">
             <div>
                 <p class="text-xs font-bold uppercase tracking-[0.3em] text-[#2E7D32]">Video</p>
