@@ -69,7 +69,6 @@
         ->all();
 @endphp
 
-@if (false)
     <form method="POST" action="{{ route('admin.articles.store') }}" class="space-y-4">
         @csrf
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -140,7 +139,6 @@
             <button type="submit" class="rounded-xl bg-[#0d5c3a] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#09472c]">Save article</button>
         </div>
     </form>
-@endif
 
 {{-- ============================ MAIN CONTAINER ============================ --}}
 <div id="articleList" class="mt-6 overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-[0_10px_22px_rgba(19,41,26,0.05)]">

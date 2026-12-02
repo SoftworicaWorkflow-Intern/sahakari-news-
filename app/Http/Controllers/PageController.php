@@ -529,11 +529,16 @@ class PageController extends Controller
 
         $breakingNews = $mergedStories
             ->where('is_breaking', true)
-            ->pluck('title')
+            ->map(fn (array $story): array => ['title' => $story['title'], 'slug' => $story['slug'] ?? null])
+            ->values()
             ->all();
 
         if (empty($breakingNews)) {
-            $breakingNews = $mergedStories->take(5)->pluck('title')->all();
+            $breakingNews = $mergedStories
+                ->take(5)
+                ->map(fn (array $story): array => ['title' => $story['title'], 'slug' => $story['slug'] ?? null])
+                ->values()
+                ->all();
         }
 
         // Section slices for homepage
@@ -1850,27 +1855,6 @@ class PageController extends Controller
         $comment->delete();
 
         return back()->with('success', 'Comment deleted.');
-    }
-
-    public function adminSubscribers(Request $request)
-    {
-        $perPage = (int) $request->input('per_page', 15);
-        $subscribers = NewsletterSubscriber::query()->latest()->paginate($perPage)->withQueryString();
-
-        return $this->adminSection('Newsletter Subscribers', 'Audience email subscriptions and newsletter reader records', [
-            ['label' => 'Total subscribers', 'value' => (string) NewsletterSubscriber::query()->count(), 'meta' => 'subscribed emails'],
-            ['label' => 'Active', 'value' => (string) NewsletterSubscriber::query()->where('is_active', true)->count(), 'meta' => 'active status'],
-        ], $subscribers, 'subscribers', [
-            'tableColumns' => ['Email', 'Subscribed date', 'Status', 'Actions'],
-        ]);
-    }
-
-    public function deleteSubscriber(int $id)
-    {
-        $sub = NewsletterSubscriber::findOrFail($id);
-        $sub->delete();
-
-        return back()->with('success', 'Subscriber removed.');
     }
 
     public function adminReports(Request $request)

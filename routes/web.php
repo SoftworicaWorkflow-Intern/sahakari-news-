@@ -216,9 +216,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/comments/{id}/toggle-approval', [PageController::class, 'toggleCommentApproval'])->name('admin.comments.approval');
     Route::post('/admin/comments/{id}/delete', [PageController::class, 'deleteComment'])->name('admin.comments.delete');
 
-    Route::get('/admin/subscribers', [PageController::class, 'adminSubscribers'])->name('admin.subscribers');
-    Route::post('/admin/subscribers/{id}/delete', [PageController::class, 'deleteSubscriber'])->name('admin.subscribers.delete');
-
     Route::get('/admin/users', [PageController::class, 'adminUsers'])->name('admin.users');
     Route::get('/admin/reports', [PageController::class, 'adminReports'])->name('admin.reports');
 

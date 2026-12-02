@@ -190,7 +190,7 @@ class SearchAndAdvertisementLayoutTest extends TestCase
         $response = $this->get(route('home'));
 
         $response->assertStatus(200);
-        $response->assertDontSee('२०८३ असोज २२');
+        $response->assertSee('२०८३ असोज २२');
         $response->assertDontSee('नेपाली मिति');
     }
 
@@ -201,7 +201,7 @@ class SearchAndAdvertisementLayoutTest extends TestCase
         $response = $this->get(route('about'));
 
         $response->assertStatus(200);
-        $response->assertDontSee('२०८३ असोज २२');
+        $response->assertSee('२०८३ असोज २२');
         $response->assertDontSee('नेपाली मिति');
     }
 

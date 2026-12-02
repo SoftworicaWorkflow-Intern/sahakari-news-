@@ -1373,48 +1373,6 @@
                         </div>
                         @include('admin.partials.pagination', ['paginator' => $items, 'ariaLabel' => 'Comments pagination'])
                     </div>
-                @elseif ($pageType === 'subscribers')
-                    <div class="mt-6 rounded-[20px] bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.04)] sm:p-7">
-                        <div class="mb-6 border-b border-slate-100 pb-4">
-                            <h2 class="text-lg font-bold text-[#1b2433]">Newsletter Subscribers</h2>
-                            <p class="mt-1 text-sm text-[#51657c]">Readers subscribed to cooperative news bulletins and email newsletters.</p>
-                        </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-sm">
-                                <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                                    <tr>
-                                        <th class="px-4 py-3">Subscriber Email</th>
-                                        <th class="px-4 py-3">Subscribed Date</th>
-                                        <th class="px-4 py-3">Status</th>
-                                        <th class="px-4 py-3 text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    @forelse ($items as $sub)
-                                        <tr>
-                                            <td class="px-4 py-3 font-semibold text-slate-800">{{ $sub->email }}</td>
-                                            <td class="px-4 py-3 text-xs text-slate-500">{{ $sub->created_at?->format('M d, Y h:i A') }}</td>
-                                            <td class="px-4 py-3">
-                                                <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">Active</span>
-                                            </td>
-                                            <td class="px-4 py-3 text-right">
-                                                <form method="POST" action="{{ route('admin.subscribers.delete', $sub->id) }}" onsubmit="return confirm('Remove subscriber?');">
-                                                    @csrf
-                                                    <button type="submit" class="text-xs font-bold text-red-600 hover:underline">Remove</button>
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="4" class="px-4 py-8 text-center text-sm text-slate-500">No newsletter subscribers yet.</td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                        @include('admin.partials.pagination', ['paginator' => $items, 'ariaLabel' => 'Subscribers pagination'])
-                    </div>
                 @elseif ($pageType === 'password')
                     <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]">
                         <section class="rounded-[20px] bg-white p-5 shadow-[0_10px_22px_rgba(19,41,26,0.04)] sm:p-7">

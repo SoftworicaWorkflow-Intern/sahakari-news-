@@ -16,9 +16,21 @@
                 'image' => $heroFallbackImage,
                 'slug' => null,
             ];
+
+        $heroSlideImages = [
+            asset('image/hero-cooperative-society.png'),
+            asset('image/hero-cooperative-meeting.png'),
+            asset('image/hero-cooperative-office.png'),
+        ];
+
+        $heroSlides = collect($heroSliderStories ?? [])->values()->take(3);
+        while ($heroSlides->count() < 3) {
+            $heroSlides->push($heroStory);
+        }
+        $heroSlides = $heroSlides->values();
     @endphp
 
-    {{-- SECTION A: MAIN FEATURED HERO (Headline + Centered Author + Large Image + Caption/Details) --}}
+    {{-- SECTION A: MAIN FEATURED HERO (Headline + Centered Author + Rotating Banner Carousel) --}}
     <section class="mx-auto max-w-6xl px-4 pt-6 pb-2 sm:px-6 lg:px-8">
         <div class="text-center">
             <h1 class="font-display text-2xl font-black leading-tight text-[#0f2942] dark:text-white sm:text-4xl lg:text-[2.75rem]">
@@ -35,22 +47,37 @@
             </p>
         </div>
 
-        <div class="relative mt-5 overflow-hidden rounded-xl border border-slate-300 bg-slate-100 shadow-sm dark:border-white/15 dark:bg-slate-800">
-            @if (! empty($heroStory['slug']))
-                <a href="{{ route('news.show', $heroStory['slug']) }}" class="block">
-                    <img src="{{ $heroStory['image'] ?? $heroFallbackImage }}"
-                         alt="{{ $heroStory['title'] }}"
-                         class="aspect-[16/9] max-h-[520px] w-full object-cover object-center transition duration-300 hover:scale-[1.01]">
-                </a>
-            @else
-                <img src="{{ $heroStory['image'] ?? $heroFallbackImage }}"
-                     alt="{{ $heroStory['title'] }}"
-                     class="aspect-[16/9] max-h-[520px] w-full object-cover object-center">
-            @endif
+        <div class="relative mt-5 overflow-hidden rounded-xl border border-slate-300 bg-slate-100 shadow-sm dark:border-white/15 dark:bg-slate-800" data-hero-carousel>
+            @foreach ($heroSlides as $heroIndex => $heroSlide)
+                <div data-hero-slide class="{{ $heroIndex === 0 ? '' : 'hidden' }}">
+                    @if (! empty($heroSlide['slug']))
+                        <a href="{{ route('news.show', $heroSlide['slug']) }}" class="block">
+                            <img src="{{ $heroSlideImages[$heroIndex] }}"
+                                 alt="{{ $heroSlide['title'] }}"
+                                 class="aspect-[16/9] max-h-[520px] w-full object-cover object-center transition duration-300 hover:scale-[1.01]">
+                        </a>
+                    @else
+                        <img src="{{ $heroSlideImages[$heroIndex] }}"
+                             alt="{{ $heroSlide['title'] }}"
+                             class="aspect-[16/9] max-h-[520px] w-full object-cover object-center">
+                    @endif
+                    <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-4 pb-9 pt-16 sm:px-6">
+                        <p class="line-clamp-2 max-w-3xl text-sm font-bold leading-snug text-white sm:text-lg">
+                            {{ $heroSlide['title'] }}
+                        </p>
+                    </div>
+                </div>
+            @endforeach
 
             <img src="{{ asset('image/fev icon.png') }}"
                  alt="{{ $siteName ?? 'सहकारी खबर' }}"
                  class="pointer-events-none absolute right-4 top-4 h-12 w-12 rounded-full border-2 border-[#F4B942] bg-white p-0.5 object-contain shadow-md sm:h-16 sm:w-16">
+
+            <div class="absolute inset-x-0 bottom-2.5 z-10 flex items-center justify-center gap-2">
+                @foreach ($heroSlides as $heroIndex => $heroSlide)
+                    <button type="button" data-hero-slide-button aria-label="Show hero image {{ $heroIndex + 1 }}" aria-pressed="{{ $heroIndex === 0 ? 'true' : 'false' }}" class="h-2.5 w-2.5 rounded-full border border-white/70 transition {{ $heroIndex === 0 ? 'bg-[#F4B942]' : 'bg-white/80' }}"></button>
+                @endforeach
+            </div>
         </div>
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600 dark:text-slate-300">
@@ -64,6 +91,34 @@
             @endif
         </div>
     </section>
+
+    <script>
+        (function () {
+            const slides = Array.from(document.querySelectorAll('[data-hero-slide]'));
+            const buttons = Array.from(document.querySelectorAll('[data-hero-slide-button]'));
+            if (!slides.length || slides.length !== buttons.length) {
+                return;
+            }
+
+            let activeIndex = 0;
+            const showSlide = (index) => {
+                activeIndex = (index + slides.length) % slides.length;
+                slides.forEach((slide, position) => slide.classList.toggle('hidden', position !== activeIndex));
+                buttons.forEach((button, position) => {
+                    const isActive = position === activeIndex;
+                    button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                    button.classList.toggle('bg-[#F4B942]', isActive);
+                    button.classList.toggle('bg-white/80', !isActive);
+                });
+            };
+
+            buttons.forEach((button, position) => button.addEventListener('click', () => showSlide(position)));
+
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                window.setInterval(() => showSlide(activeIndex + 1), 6000);
+            }
+        })();
+    </script>
 
     {{-- SECTION B: ARTICLE-TOP ADVERTISEMENT --}}
     @if ($homeAdvertisements->has('article-top'))

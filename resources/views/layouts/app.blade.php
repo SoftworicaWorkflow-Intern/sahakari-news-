@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ne" class="scroll-smooth">
+<html lang="{{ $currentLocale ?? 'ne' }}" class="scroll-smooth">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,6 +21,15 @@
                 0% { transform: translateX(0%); }
                 100% { transform: translateX(-50%); }
             }
+
+            @media (prefers-reduced-motion: reduce) {
+                *, *::before, *::after {
+                    animation-duration: 0.01ms !important;
+                    animation-iteration-count: 1 !important;
+                    transition-duration: 0.01ms !important;
+                    scroll-behavior: auto !important;
+                }
+            }
         </style>
     </head>
     <body class="bg-[#f8fafc] font-sans text-[#0f172a] antialiased transition-colors duration-300 dark:bg-[#0b131e] dark:text-[#f1f5f9]">
@@ -29,8 +38,24 @@
             {{-- Top Info Bar --}}
             <div class="border-b border-emerald-950/50 bg-gradient-to-r from-[#0d5c3a] via-[#104b32] to-[#0f2942] text-xs text-white/90">
                 <div class="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:px-6 lg:px-8">
-                    <span class="font-medium text-amber-200/95">{{ now()->format('l, F j, Y') }}</span>
-                    <div class="ml-auto hidden items-center justify-end gap-3 text-[11px] text-white/85 md:flex">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        @if ($showHomepageBikramSambatDate ?? true)
+                            <span class="inline-flex items-center gap-1.5 font-medium text-amber-200/95">
+                                <svg class="h-3.5 w-3.5 text-[#F4B942]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                <span class="font-semibold">{{ \App\Services\BikramSambat::fromGregorian(now())['formatted'] }}</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-white/60">वि.सं.</span>
+                            </span>
+                            <span class="text-white/40">•</span>
+                        @endif
+                        <span class="font-medium text-amber-200/95">{{ now()->format('l, F j, Y') }}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1 text-[11px] font-bold" aria-label="Language">
+                            <a href="{{ request()->fullUrlWithQuery(['lang' => 'ne', 'page' => null]) }}" class="{{ ($currentLocale ?? 'ne') === 'ne' ? 'text-[#F4B942]' : 'text-white/75 transition hover:text-white' }}">नेपाली</a>
+                            <span class="text-white/40">|</span>
+                            <a href="{{ request()->fullUrlWithQuery(['lang' => 'en', 'page' => null]) }}" class="{{ ($currentLocale ?? 'ne') === 'en' ? 'text-[#F4B942]' : 'text-white/75 transition hover:text-white' }}">English</a>
+                        </div>
+                        <div class="hidden items-center justify-end gap-3 text-[11px] text-white/85 md:flex">
                         <span class="inline-flex items-center gap-1.5">
                             <svg class="h-3.5 w-3.5 text-[#F4B942]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                             <span>{{ $contactPhone ?? '+९७७-०१-५९०१२३४' }}</span>
@@ -40,6 +65,7 @@
                             <svg class="h-3.5 w-3.5 text-[#F4B942]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                             <span>{{ $contactEmail ?? 'contact@sahakarikhabar.com' }}</span>
                         </span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -53,20 +79,6 @@
                         @php($resolvedSiteLogo = str_starts_with($siteLogoPath, 'http') ? $siteLogoPath : asset(ltrim($siteLogoPath, '/')).'?v=20261201-3')
                         <img src="{{ $resolvedSiteLogo }}" alt="{{ $siteName ?? 'सहकारी खबर' }}" class="h-10 w-auto max-w-[46vw] object-contain object-left sm:h-12 sm:max-w-[260px] md:h-14 md:max-w-[300px] lg:h-[68px] lg:max-w-[360px]">
                     </a>
-
-                    {{-- Center: Responsive Header Ad --}}
-                    @if (($homepageHeaderAdvertisements ?? collect())->isNotEmpty())
-                        <div class="order-3 w-full md:order-2 md:min-w-0 md:flex-1 md:px-3">
-                            <div class="w-full">
-                                @include('partials.advertisement-placement', [
-                                    'advertisements' => $homepageHeaderAdvertisements,
-                                    'limit' => 1,
-                                    'containerClass' => 'w-full',
-                                    'placementPosition' => 'header',
-                                ])
-                            </div>
-                        </div>
-                    @endif
 
                     {{-- Right: Social Icons & Mobile Toggle --}}
                     <div class="order-2 ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 md:order-3 md:ml-0">
@@ -86,6 +98,18 @@
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                         </button>
                     </div>
+
+                    {{-- Center: Responsive Header Ad --}}
+                    @if (($homepageHeaderAdvertisements ?? collect())->isNotEmpty())
+                        <div class="order-3 w-full md:order-2 md:min-w-0 md:flex-1 md:px-3">
+                                @include('partials.advertisement-placement', [
+                                    'advertisements' => $homepageHeaderAdvertisements,
+                                    'limit' => 2,
+                                    'containerClass' => 'grid w-full grid-cols-1 gap-2 sm:grid-cols-2',
+                                    'placementPosition' => 'header',
+                                ])
+                            </div>
+                    @endif
                 </div>
             </header>
 
@@ -275,6 +299,18 @@
                                     <span>{{ $contactEmail ?? 'contact@sahakarikhabar.com' }}</span>
                                 </p>
                             </div>
+
+                            <form method="POST" action="{{ route('newsletter.subscribe') }}" class="mt-5">
+                                @csrf
+                                <label for="footer-newsletter-email" class="text-xs font-semibold text-amber-400">न्यूजलेटर सदस्यता</label>
+                                <div class="mt-2 flex gap-2">
+                                    <input id="footer-newsletter-email" type="email" name="email" required placeholder="तपाईंको इमेल ठेगाना" class="min-w-0 flex-1 rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs text-white placeholder:text-slate-400 focus:border-[#F4B942] focus:outline-none">
+                                    <button type="submit" class="rounded-lg bg-[#F4B942] px-3.5 py-2 text-xs font-bold text-[#0b1f3a] transition hover:bg-[#f7c85c]">सदस्य हुनुहोस्</button>
+                                </div>
+                                @if (session('newsletter_success'))
+                                    <p class="mt-2 text-[11px] font-semibold text-emerald-300">{{ session('newsletter_success') }}</p>
+                                @endif
+                            </form>
                         </div>
                     </div>
 

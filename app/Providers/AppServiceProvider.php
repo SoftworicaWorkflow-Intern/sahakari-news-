@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\News;
 use App\Models\SiteSetting;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -35,20 +36,24 @@ class AppServiceProvider extends ServiceProvider
             $showHomepageBikramSambatDate = SiteSetting::homepageBikramSambatDateEnabled();
             $breakingTickerEnabled = SiteSetting::breakingTickerEnabled();
 
-            // Breaking news items
+            // Breaking news items (title + slug so the ticker can link to stories)
             $breakingHeadlines = News::query()
                 ->where('status', 'published')
                 ->where('is_breaking', true)
                 ->latest()
                 ->take(6)
-                ->pluck('title');
+                ->get(['title', 'slug'])
+                ->map(fn (News $story): array => ['title' => $story->title, 'slug' => $story->slug])
+                ->values();
 
             if ($breakingHeadlines->isEmpty()) {
                 $breakingHeadlines = News::query()
                     ->where('status', 'published')
                     ->latest()
                     ->take(5)
-                    ->pluck('title');
+                    ->get(['title', 'slug'])
+                    ->map(fn (News $story): array => ['title' => $story->title, 'slug' => $story->slug])
+                    ->values();
             }
 
             // Categories for global navigation
@@ -69,7 +74,24 @@ class AppServiceProvider extends ServiceProvider
                     ->values();
             }
 
+            // Nepali / English language switcher (?lang=ne|en persisted as a cookie).
+            $requestedLocale = request()->input('lang');
+            $cookieLocale = request()->cookie('lang');
+            $locale = in_array($requestedLocale, ['ne', 'en'], true)
+                ? $requestedLocale
+                : (in_array($cookieLocale, ['ne', 'en'], true) ? $cookieLocale : 'ne');
+
+            if (in_array($requestedLocale, ['ne', 'en'], true)) {
+                Cookie::queue('lang', $locale, 60 * 24 * 365);
+            }
+
+            if ($locale !== app()->getLocale()) {
+                app()->setLocale($locale);
+            }
+
             $view->with([
+                'showHomepageBikramSambatDate' => $showHomepageBikramSambatDate,
+                'currentLocale' => $locale,
                 'breakingTickerEnabled' => $breakingTickerEnabled,
                 'breakingHeadlines' => $breakingHeadlines,
                 'navCategories' => $navCategories,

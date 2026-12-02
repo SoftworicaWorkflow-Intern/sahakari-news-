@@ -14,7 +14,13 @@
                             @foreach ($headlines as $item)
                                 <span class="mr-10 inline-flex items-center gap-2">
                                     <span class="text-[#dc2626]">●</span>
-                                    <span>{{ $item }}</span>
+                                    @if (is_array($item) && ! empty($item['slug']))
+                                        <a href="{{ route('news.show', $item['slug']) }}" class="transition hover:text-[#F4B942]">{{ $item['title'] }}</a>
+                                    @elseif (is_array($item))
+                                        <span>{{ $item['title'] ?? '' }}</span>
+                                    @else
+                                        <span>{{ $item }}</span>
+                                    @endif
                                 </span>
                             @endforeach
                         @endforeach
